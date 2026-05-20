@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: SpringConfig
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/T3HROnboardingSystem/SpringConfigRepo.git
+          clone-on-start: true
+          skip-ssl-validation: true
+    # Enables Spring Cloud Bus, which propagates configuration changes to other services using a message broker.
+    # This allows live updates without restarting services.
+    bus:
+      enabled: false
+#      enabled: true
+  # RabbitMQ Configuration
+#  rabbitmq:
+#    host: localhost
+#    port: 5672
+#    username: guest
+#    password: guest
+
+server:
+  port: 8888
+
