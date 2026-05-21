@@ -1,3 +1,5 @@
 spring:
   application:
     name: Email
+server:
+  port: 8082
