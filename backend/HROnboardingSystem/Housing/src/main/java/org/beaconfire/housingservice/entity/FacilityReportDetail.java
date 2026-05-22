@@ -1,0 +1,49 @@
+package org.beaconfire.housingservice.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "FacilityReportDetail")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class FacilityReportDetail {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID")
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "FacilityReportID", nullable = false)
+    private FacilityReport facilityReport;
+
+    @Column(name = "EmployeeID", nullable = false, length = 100)
+    private String employeeId;
+
+    @Column(name = "Comment", nullable = false, columnDefinition = "TEXT")
+    private String comment;
+
+    @Column(name = "CreateDate")
+    private LocalDateTime createDate;
+
+    @Column(name = "LastModificationDate")
+    private LocalDateTime lastModificationDate;
+
+    @PrePersist
+    public void prePersist() {
+        if (this.createDate == null) {
+            this.createDate = LocalDateTime.now();
+        }
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.lastModificationDate = LocalDateTime.now();
+    }
+}
