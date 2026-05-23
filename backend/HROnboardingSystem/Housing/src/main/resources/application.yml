@@ -1,0 +1,29 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: housing-service
+
+  datasource:
+    url: "jdbc:mysql://housing-service-db.ch6ai0euopi5.us-east-2.rds.amazonaws.com:3306/housing_service_db"
+    username: "housingAdmin"
+    password: "***REMOVED***"
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+eureka:
+  client:
+    enabled: false
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG

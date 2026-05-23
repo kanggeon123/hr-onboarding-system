@@ -1,0 +1,106 @@
+package org.beaconfire.housingservice.service;
+
+import org.beaconfire.housingservice.dto.CreateHouseRequest;
+import org.beaconfire.housingservice.dto.FacilityResponse;
+import org.beaconfire.housingservice.dto.HouseDetailResponse;
+import org.beaconfire.housingservice.dto.HouseListResponse;
+import org.beaconfire.housingservice.entity.Facility;
+import org.beaconfire.housingservice.entity.House;
+import org.beaconfire.housingservice.entity.Landlord;
+import org.beaconfire.housingservice.repository.FacilityRepository;
+import org.beaconfire.housingservice.repository.HouseRepository;
+import org.beaconfire.housingservice.repository.LandlordRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class HouseService {
+
+    private final HouseRepository houseRepository;
+    private final FacilityRepository facilityRepository;
+    private final LandlordRepository landlordRepository;
+
+    public HouseService(HouseRepository houseRepository,
+                        FacilityRepository facilityRepository,
+                        LandlordRepository landlordRepository) {
+        this.houseRepository = houseRepository;
+        this.facilityRepository = facilityRepository;
+        this.landlordRepository = landlordRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<HouseListResponse> getAllHouses() {
+        return houseRepository.findAll()
+                .stream()
+                .map(this::mapToHouseListResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public HouseDetailResponse getHouseDetail(Long houseId) {
+        House house = houseRepository.findById(houseId)
+                .orElseThrow(() -> new RuntimeException("House not found with id: " + houseId));
+
+        List<Facility> facilities = facilityRepository.findByHouseId(houseId);
+
+        List<FacilityResponse> facilityResponses = facilities.stream()
+                .map(this::mapToFacilityResponse)
+                .toList();
+
+        return HouseDetailResponse.builder()
+                .houseId(house.getId())
+                .address(house.getAddress())
+                .maxOccupant(house.getMaxOccupant())
+                .landlordFullName(house.getLandlord().getFirstName() + " " + house.getLandlord().getLastName())
+                .landlordPhone(house.getLandlord().getCellPhone())
+                .landlordEmail(house.getLandlord().getEmail())
+                .facilities(facilityResponses)
+                .build();
+    }
+
+    private HouseListResponse mapToHouseListResponse(House house) {
+        return HouseListResponse.builder()
+                .houseId(house.getId())
+                .address(house.getAddress())
+                .maxOccupant(house.getMaxOccupant())
+                .landlordFullName(
+                        house.getLandlord().getFirstName() + " " + house.getLandlord().getLastName()
+                )
+                .landlordPhone(house.getLandlord().getCellPhone())
+                .landlordEmail(house.getLandlord().getEmail())
+                .build();
+    }
+
+    private FacilityResponse mapToFacilityResponse(Facility facility) {
+        return FacilityResponse.builder()
+                .facilityId(facility.getId())
+                .type(facility.getType())
+                .description(facility.getDescription())
+                .quantity(facility.getQuantity())
+                .build();
+    }
+
+    @Transactional
+    public HouseDetailResponse createHouse(CreateHouseRequest request) {
+        Landlord landlord = Landlord.builder()
+                .firstName(request.getLandlordFirstName())
+                .lastName(request.getLandlordLastName())
+                .email(request.getLandlordEmail())
+                .cellPhone(request.getLandlordPhone())
+                .build();
+
+        Landlord savedLandlord = landlordRepository.save(landlord);
+
+        House house = House.builder()
+                .landlord(savedLandlord)
+                .address(request.getAddress())
+                .maxOccupant(request.getMaxOccupant())
+                .build();
+
+        House savedHouse = houseRepository.save(house);
+
+        return getHouseDetail(savedHouse.getId());
+    }
+}
