@@ -7,6 +7,8 @@ import org.beaconfire.housingservice.entity.FacilityReportDetail;
 import org.beaconfire.housingservice.repository.FacilityReportDetailRepository;
 import org.beaconfire.housingservice.repository.FacilityReportRepository;
 import org.beaconfire.housingservice.repository.FacilityRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,14 +30,33 @@ public class FacilityReportService {
     }
 
     @Transactional(readOnly = true)
-    public List<FacilityReportResponse> getReportsByHouseId(Long houseId) {
-        return facilityReportRepository.findByFacilityHouseIdOrderByCreateDateDesc(
+    public PagedResponse<FacilityReportResponse> getReportsByHouseId(
+            Long houseId,
+            int page,
+            int size
+    ) {
+        PageRequest pageRequest = PageRequest.of(page, size);
+
+        Page<FacilityReport> reportPage =
+                facilityReportRepository.findByFacilityHouseIdOrderByCreateDateDesc(
                         houseId,
-                        org.springframework.data.domain.Pageable.unpaged()
-                )
+                        pageRequest
+                );
+
+        List<FacilityReportResponse> reports = reportPage
+                .getContent()
                 .stream()
                 .map(this::mapToReportResponse)
                 .toList();
+
+        return PagedResponse.<FacilityReportResponse>builder()
+                .content(reports)
+                .pageNumber(reportPage.getNumber())
+                .pageSize(reportPage.getSize())
+                .totalElements(reportPage.getTotalElements())
+                .totalPages(reportPage.getTotalPages())
+                .last(reportPage.isLast())
+                .build();
     }
 
     @Transactional(readOnly = true)
@@ -128,5 +149,32 @@ public class FacilityReportService {
         FacilityReportDetail savedDetail = facilityReportDetailRepository.save(detail);
 
         return mapToDetailResponse(savedDetail);
+    }
+
+    @Transactional
+    public FacilityReportResponse updateReportStatus(
+            Long reportId,
+            UpdateFacilityReportStatusRequest request
+    ) {
+
+        FacilityReport report = facilityReportRepository.findById(reportId)
+                .orElseThrow(() ->
+                        new RuntimeException("Facility report not found with id: " + reportId));
+
+        String status = request.getStatus();
+
+        if (!status.equals("Open")
+                && !status.equals("In Progress")
+                && !status.equals("Closed")) {
+
+            throw new RuntimeException(
+                    "Status must be Open, In Progress, or Closed");
+        }
+
+        report.setStatus(status);
+
+        FacilityReport savedReport = facilityReportRepository.save(report);
+
+        return mapToReportResponse(savedReport);
     }
 }

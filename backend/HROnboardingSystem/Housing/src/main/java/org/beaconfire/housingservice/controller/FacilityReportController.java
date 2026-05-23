@@ -3,6 +3,7 @@ package org.beaconfire.housingservice.controller;
 import jakarta.validation.Valid;
 import org.beaconfire.housingservice.dto.*;
 import org.beaconfire.housingservice.service.FacilityReportService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,8 +18,12 @@ public class FacilityReportController {
     }
 
     @GetMapping("/houses/{houseId}/reports")
-    public List<FacilityReportResponse> getReportsByHouseId(@PathVariable Long houseId) {
-        return facilityReportService.getReportsByHouseId(houseId);
+    public PagedResponse<FacilityReportResponse> getReportsByHouseId(
+            @PathVariable Long houseId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size
+    ) {
+        return facilityReportService.getReportsByHouseId(houseId, page, size);
     }
 
     @GetMapping("/reports/{reportId}")
@@ -47,5 +52,14 @@ public class FacilityReportController {
             @Valid @RequestBody UpdateFacilityReportCommentRequest request
     ) {
         return facilityReportService.updateComment(commentId, request);
+    }
+
+    @PreAuthorize("hasRole('HR')")
+    @PutMapping("/reports/{reportId}/status")
+    public FacilityReportResponse updateReportStatus(
+            @PathVariable Long reportId,
+            @Valid @RequestBody UpdateFacilityReportStatusRequest request
+    ) {
+        return facilityReportService.updateReportStatus(reportId, request);
     }
 }

@@ -1,12 +1,15 @@
 package org.beaconfire.housingservice.service;
 
+import org.beaconfire.housingservice.dto.CreateHouseRequest;
 import org.beaconfire.housingservice.dto.FacilityResponse;
 import org.beaconfire.housingservice.dto.HouseDetailResponse;
 import org.beaconfire.housingservice.dto.HouseListResponse;
 import org.beaconfire.housingservice.entity.Facility;
 import org.beaconfire.housingservice.entity.House;
+import org.beaconfire.housingservice.entity.Landlord;
 import org.beaconfire.housingservice.repository.FacilityRepository;
 import org.beaconfire.housingservice.repository.HouseRepository;
+import org.beaconfire.housingservice.repository.LandlordRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +20,14 @@ public class HouseService {
 
     private final HouseRepository houseRepository;
     private final FacilityRepository facilityRepository;
+    private final LandlordRepository landlordRepository;
 
     public HouseService(HouseRepository houseRepository,
-                        FacilityRepository facilityRepository) {
+                        FacilityRepository facilityRepository,
+                        LandlordRepository landlordRepository) {
         this.houseRepository = houseRepository;
         this.facilityRepository = facilityRepository;
+        this.landlordRepository = landlordRepository;
     }
 
     @Transactional(readOnly = true)
@@ -74,5 +80,27 @@ public class HouseService {
                 .description(facility.getDescription())
                 .quantity(facility.getQuantity())
                 .build();
+    }
+
+    @Transactional
+    public HouseDetailResponse createHouse(CreateHouseRequest request) {
+        Landlord landlord = Landlord.builder()
+                .firstName(request.getLandlordFirstName())
+                .lastName(request.getLandlordLastName())
+                .email(request.getLandlordEmail())
+                .cellPhone(request.getLandlordPhone())
+                .build();
+
+        Landlord savedLandlord = landlordRepository.save(landlord);
+
+        House house = House.builder()
+                .landlord(savedLandlord)
+                .address(request.getAddress())
+                .maxOccupant(request.getMaxOccupant())
+                .build();
+
+        House savedHouse = houseRepository.save(house);
+
+        return getHouseDetail(savedHouse.getId());
     }
 }
