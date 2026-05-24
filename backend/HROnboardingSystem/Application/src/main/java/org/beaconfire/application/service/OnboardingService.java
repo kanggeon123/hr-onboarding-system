@@ -3,6 +3,7 @@ package org.beaconfire.application.service;
 import org.beaconfire.application.document.Employee;
 import org.beaconfire.application.dto.ApiResponse;
 import org.beaconfire.application.dto.ApplicationWorkFlowResult;
+import org.beaconfire.application.entity.ApplicationStatus;
 import org.beaconfire.application.entity.ApplicationWorkFlow;
 import org.beaconfire.application.exception.ApplicationNotFoundException;
 import org.beaconfire.application.feign.EmployeeClient;
@@ -12,6 +13,8 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.List;
 
 @Service
 public class OnboardingService {
@@ -38,8 +41,8 @@ public class OnboardingService {
 
         // save workflow
         ApplicationWorkFlow workflow = new ApplicationWorkFlow();
-        workflow.setEmployeeID(employeeId);
-        workflow.setStatus("Pending");
+        workflow.setEmployeeId(employeeId);
+        workflow.setStatus(ApplicationStatus.PENDING);
         workflow.setApplicationType("Onboarding");
         workFlowRepository.save(workflow);
 
@@ -47,12 +50,15 @@ public class OnboardingService {
     }
 
     public ApplicationWorkFlowResult getApplicationStatus(String employeeId) {
-        ApplicationWorkFlow workflow = workFlowRepository.findByEmployeeID(employeeId)
-                .orElseThrow(() -> new ApplicationNotFoundException(employeeId));
+        List<ApplicationWorkFlow> list = workFlowRepository.findByEmployeeId(employeeId);
+        if (list.isEmpty()) {
+            throw new ApplicationNotFoundException(employeeId);
+        }
+        ApplicationWorkFlow workflow = list.get(list.size() - 1);
 
         return new ApplicationWorkFlowResult(
-                workflow.getEmployeeID(),
-                workflow.getStatus(),
+                workflow.getEmployeeId(),
+                workflow.getStatus().name(),
                 workflow.getApplicationType(),
                 workflow.getComment(),
                 workflow.getCreateDate(),
@@ -79,9 +85,12 @@ public class OnboardingService {
         );
 
         // status: Pending
-        ApplicationWorkFlow workflow = workFlowRepository.findByEmployeeID(employeeId)
-                .orElseThrow(() -> new ApplicationNotFoundException(employeeId));
-        workflow.setStatus("Pending");
+        List<ApplicationWorkFlow> list = workFlowRepository.findByEmployeeId(employeeId);
+        if (list.isEmpty()) {
+            throw new ApplicationNotFoundException(employeeId);
+        }
+        ApplicationWorkFlow workflow = list.get(list.size() - 1);
+        workflow.setStatus(ApplicationStatus.PENDING);
         workFlowRepository.save(workflow);
     }
 }
