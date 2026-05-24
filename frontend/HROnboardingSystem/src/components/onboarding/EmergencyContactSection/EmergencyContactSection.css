@@ -1,0 +1,56 @@
+.ec-error {
+    color: #ef4444;
+    font-size: 13px;
+    margin: -8px 0 12px 0;
+}
+
+.ec-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.ec-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.ec-card-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.ec-remove-btn {
+    background: none;
+    border: 1px solid #ef4444;
+    color: #ef4444;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.ec-remove-btn:hover {
+    background: #fef2f2;
+}
+
+.ec-add-btn {
+    background: none;
+    border: 1px dashed #6366f1;
+    color: #6366f1;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.15s;
+}
+
+.ec-add-btn:hover {
+    background: #eef2ff;
+}

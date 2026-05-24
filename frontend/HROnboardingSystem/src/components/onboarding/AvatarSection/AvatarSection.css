@@ -1,0 +1,55 @@
+.avatar-section {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.avatar-preview {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e5e7eb;
+}
+
+.avatar-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.avatar-btn {
+    padding: 8px 20px;
+    background: #6366f1;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    width: fit-content;
+    transition: background 0.15s;
+}
+
+.avatar-btn:hover:not(:disabled) {
+    background: #4f46e5;
+}
+
+.avatar-btn:disabled {
+    background: #a5b4fc;
+    cursor: not-allowed;
+}
+
+.avatar-hint {
+    font-size: 12px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.avatar-error {
+    font-size: 12px;
+    color: #ef4444;
+}
+
+.avatar-input {
+    display: none;
+}
