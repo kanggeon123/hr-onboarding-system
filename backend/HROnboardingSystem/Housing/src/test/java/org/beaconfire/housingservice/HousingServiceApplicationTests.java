@@ -1,13 +1,13 @@
-package org.beaconfire.email;
+package org.beaconfire.housingservice;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class EmailApplicationTests {
+class HousingServiceApplicationTests {
 
-    @Test
-    void contextLoads() {
-    }
+	@Test
+	void contextLoads() {
+	}
 
 }
