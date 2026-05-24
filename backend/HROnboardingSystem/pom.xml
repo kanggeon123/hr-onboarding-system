@@ -21,6 +21,7 @@
         <module>Eureka</module>
         <module>Gateway</module>
         <module>SpringConfig</module>
+        <module>Auth</module>
         <module>Application</module>
         <module>Employee</module>
     </modules>

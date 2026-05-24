@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:auth_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        globally_quoted_identifiers: true
+
+auth:
+  jwt:
+    secret: test-secret-key-for-jwt-signing-min-32-chars
+    expiration-ms: 3600000
+  registration-token:
+    validity-hours: 3
+  registration:
+    frontend-url: http://localhost:5173/register
+  seed:
+    hr:
+      username: hr_admin
+      password: HrAdmin123!
+      email: hr@test.com

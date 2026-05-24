@@ -1,1 +1,63 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
 
+  &__brand {
+    font-weight: 700;
+    color: var(--text-h);
+    white-space: nowrap;
+  }
+
+  &__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 15px;
+      padding: 6px 10px;
+      border-radius: 8px;
+
+      &.active {
+        color: var(--accent);
+        background: var(--accent-bg);
+      }
+    }
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+
+    span {
+      font-size: 14px;
+      color: var(--text-h);
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-h);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
