@@ -84,15 +84,12 @@ public class ApplicationWorkFlowService {
         workflow.setEmployeeId(employeeId);
         workflow.setApplicationType(applicationType);
         workflow.setStatus(status);
-        workflow.setCreateDate(LocalDateTime.now());
-        workflow.setLastModificationDate(LocalDateTime.now());
         return applicationWorkFlowRepository.save(workflow);
     }
 
     public ApplicationWorkFlow updateApplication(Integer id, ApplicationStatus status, String comment) {
         ApplicationWorkFlow record = applicationWorkFlowRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Application not found"));
-        record.setLastModificationDate(LocalDateTime.now());
         record.setStatus(status);
         if (comment != null) {
             record.setComment(comment);

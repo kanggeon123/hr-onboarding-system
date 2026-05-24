@@ -1,6 +1,9 @@
 package org.beaconfire.application.entity;
 
 import lombok.Data;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import javax.persistence.*;
 import java.time.LocalDateTime;
 
@@ -13,22 +16,24 @@ public class ApplicationWorkFlow {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "employee_id", length = 100)
+    @Column(name = "EmployeeID", length = 100, nullable = false)
     private String employeeId;
 
-    @Column(name = "create_date")
+    @CreationTimestamp
+    @Column(name = "CreateDate", nullable = false, updatable = false)
     private LocalDateTime createDate;
 
-    @Column(name = "last_modification_date")
+    @UpdateTimestamp
+    @Column(name = "LastModificationDate", nullable = false)
     private LocalDateTime lastModificationDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 50)
+    @Column(name = "Status", length = 50, nullable = false)
     private ApplicationStatus status;
 
     @Column(columnDefinition = "TEXT")
     private String comment;
 
-    @Column(name = "application_type", length = 100)
+    @Column(name = "ApplicationType", length = 100, nullable = false)
     private String applicationType;
 }
