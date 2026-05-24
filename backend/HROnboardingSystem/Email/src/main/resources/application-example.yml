@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: Email
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: your-email@gmail.com
+    password: ***REMOVED***
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+  data:
+    mongodb:
+      uri: mongodb+srv://t3_email:***REMOVED***@t3mongodb.uatiejk.mongodb.net/t3mongodb
+
+server:
+  port: 8081
+
+rabbitmq:
+  queue: email_queue
