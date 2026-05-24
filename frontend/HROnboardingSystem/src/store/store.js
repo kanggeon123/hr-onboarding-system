@@ -1,11 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
-import userSlice from './userSlice/user.slice';
+import userReducer from './userSlice/user.slice';
+import onboardingReducer from './onboardingSlice/onboarding.slice';
 
 const store = configureStore({
     reducer: {
-        user: userSlice,
+        user: userReducer,
+        onboarding: onboardingReducer,
     },
-
     devTools: true,
 });
 

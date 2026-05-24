@@ -1,29 +1,31 @@
 package org.beaconfire.application.entity;
 
 import lombok.Data;
+
 import javax.persistence.*;
 
 @Data
 @Entity
-@Table(name = "digital_document")
+@Table(name = "DigitalDocument")
 public class DigitalDocument {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID")
     private Integer id;
 
-    @Column(length = 100)
+    @Column(name = "Type", length = 100, nullable = false)
     private String type;
 
-    @Column(name = "is_required")
-    private Boolean isRequired;
+    @Column(name = "isRequired", nullable = false)
+    private Integer isRequired;
 
-    @Column(length = 500)
+    @Column(name = "Path", length = 500, nullable = false)
     private String path;
 
-    @Column(length = 500)
+    @Column(name = "Description", columnDefinition = "TEXT")
     private String description;
 
-    @Column(length = 200)
+    @Column(name = "Title", length = 255, nullable = false)
     private String title;
 }
