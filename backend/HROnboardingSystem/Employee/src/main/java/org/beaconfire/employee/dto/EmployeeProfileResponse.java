@@ -22,7 +22,7 @@ public class EmployeeProfileResponse {
 
     private String avatarUrl;
 
-    private LocalDate dataOfBirth;
+    private LocalDate dateOfBirth;
     private String gender;
 
     private String ssnLastFour;
