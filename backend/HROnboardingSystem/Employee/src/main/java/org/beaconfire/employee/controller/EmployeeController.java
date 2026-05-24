@@ -1,10 +1,13 @@
 package org.beaconfire.employee.controller;
 
+import org.beaconfire.employee.dto.EmployeeDocumentResponse;
 import org.beaconfire.employee.dto.EmployeeProfileResponse;
 import org.beaconfire.employee.dto.UpdateEmployeeProfileRequest;
 import org.beaconfire.employee.entity.Employee;
 import org.beaconfire.employee.service.EmployeeService;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/employees")
@@ -27,5 +30,10 @@ public class EmployeeController {
             @RequestBody UpdateEmployeeProfileRequest request
     ){
         return employeeService.updateEmployeeProfile(id, request);
+    }
+
+    @GetMapping("/{id}/documents")
+    public List<EmployeeDocumentResponse> getEmployeeDocuments(@PathVariable Long id){
+        return employeeService.getEmployeeDocuments(id);
     }
 }

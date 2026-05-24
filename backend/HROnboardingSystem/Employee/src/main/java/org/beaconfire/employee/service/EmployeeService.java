@@ -1,9 +1,12 @@
 package org.beaconfire.employee.service;
 
+import org.beaconfire.employee.dto.EmployeeDocumentResponse;
 import org.beaconfire.employee.dto.EmployeeProfileResponse;
 import org.beaconfire.employee.dto.EmployeeSummaryResponse;
 import org.beaconfire.employee.dto.UpdateEmployeeProfileRequest;
 import org.beaconfire.employee.entity.Employee;
+import org.beaconfire.employee.entity.EmployeeDocument;
+import org.beaconfire.employee.repository.EmployeeDocumentRepository;
 import org.beaconfire.employee.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 
@@ -14,9 +17,13 @@ import java.util.stream.Collectors;
 public class EmployeeService  {
 
     private final EmployeeRepository employeeRepository;
+    private final EmployeeDocumentRepository employeeDocumentRepository;
 
-    public EmployeeService(EmployeeRepository employeeRepository) {
+    public EmployeeService(
+            EmployeeRepository employeeRepository,
+            EmployeeDocumentRepository employeeDocumentRepository) {
         this.employeeRepository = employeeRepository;
+        this.employeeDocumentRepository = employeeDocumentRepository;
     }
 
     public EmployeeProfileResponse getEmployeeId(Long id){
@@ -74,6 +81,13 @@ public class EmployeeService  {
             .collect(Collectors.toList());
     }
 
+    public List<EmployeeDocumentResponse> getEmployeeDocuments(Long employeeId) {
+        return employeeDocumentRepository.findByEmployeeIdOrderByCreatedDateDesc(employeeId)
+            .stream()
+            .map(this::mapToEmployeeDocumentResponse)
+            .collect(Collectors.toList());
+    }
+
     private EmployeeProfileResponse mapToEmployeeProfileResponse(Employee employee){
         return new EmployeeProfileResponse(
             employee.getId(),
@@ -107,6 +121,16 @@ public class EmployeeService  {
             getLastFourDigits(employee.getSsn()),
             employee.getEmploymentStartDate(),
             employee.getWorkAuthorization()
+        );
+    }
+
+    private EmployeeDocumentResponse mapToEmployeeDocumentResponse(EmployeeDocument document){
+        return new EmployeeDocumentResponse(
+            document.getId(),
+            document.getDocumentName(),
+            document.getDocumentType(),
+            document.getS3Key(),
+            document.getCreatedDate()
         );
     }
 
