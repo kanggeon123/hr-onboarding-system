@@ -1,5 +1,6 @@
 package org.beaconfire.employee.controller;
 
+import org.beaconfire.employee.dto.EmployeeProfileResponse;
 import org.beaconfire.employee.entity.Employee;
 import org.beaconfire.employee.service.EmployeeService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,7 +19,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/{id}")
-    public Employee getEmployeeById(@PathVariable Long id){
+    public EmployeeProfileResponse getEmployeeById(@PathVariable Long id){
         return employeeService.getEmployeeId(id);
     }
 }

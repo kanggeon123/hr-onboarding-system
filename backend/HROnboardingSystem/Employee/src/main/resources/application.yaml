@@ -4,8 +4,8 @@ spring:
 
   datasource:
     url: jdbc:mysql://onboarding-db.ckxqig6mugj4.us-east-1.rds.amazonaws.com:3306/onboarding_db
-    username: db_id
-    password: db_pw
+    username: app_user
+    password: ***REMOVED***
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
