@@ -6,5 +6,6 @@ public enum ApplicationStatus {
     PENDING_EAD,
     PENDING_REVIEW,
     APPROVED,
+    PENDING,
     REJECTED
 }

@@ -3,6 +3,7 @@ package org.beaconfire.application.service;
 import org.beaconfire.application.document.Employee;
 import org.beaconfire.application.dto.ApiResponse;
 import org.beaconfire.application.dto.ApplicationWorkFlowResult;
+import org.beaconfire.application.entity.ApplicationStatus;
 import org.beaconfire.application.entity.ApplicationWorkFlow;
 import org.beaconfire.application.exception.ApplicationNotFoundException;
 import org.beaconfire.application.feign.EmployeeClient;
@@ -38,8 +39,8 @@ public class OnboardingService {
 
         // save workflow
         ApplicationWorkFlow workflow = new ApplicationWorkFlow();
-        workflow.setEmployeeID(employeeId);
-        workflow.setStatus("Pending");
+        workflow.setEmployeeId(employeeId);
+        workflow.setStatus(ApplicationStatus.PENDING);
         workflow.setApplicationType("Onboarding");
         workFlowRepository.save(workflow);
 
@@ -51,8 +52,8 @@ public class OnboardingService {
                 .orElseThrow(() -> new ApplicationNotFoundException(employeeId));
 
         return new ApplicationWorkFlowResult(
-                workflow.getEmployeeID(),
-                workflow.getStatus(),
+                workflow.getEmployeeId(),
+                workflow.getStatus().name(),
                 workflow.getApplicationType(),
                 workflow.getComment(),
                 workflow.getCreateDate(),
@@ -81,7 +82,7 @@ public class OnboardingService {
         // status: Pending
         ApplicationWorkFlow workflow = workFlowRepository.findByEmployeeID(employeeId)
                 .orElseThrow(() -> new ApplicationNotFoundException(employeeId));
-        workflow.setStatus("Pending");
+        workflow.setStatus(ApplicationStatus.PENDING);
         workFlowRepository.save(workflow);
     }
 }
