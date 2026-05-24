@@ -14,6 +14,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.List;
+
 @Service
 public class OnboardingService {
 
@@ -48,8 +50,11 @@ public class OnboardingService {
     }
 
     public ApplicationWorkFlowResult getApplicationStatus(String employeeId) {
-        ApplicationWorkFlow workflow = workFlowRepository.findByEmployeeID(employeeId)
-                .orElseThrow(() -> new ApplicationNotFoundException(employeeId));
+        List<ApplicationWorkFlow> list = workFlowRepository.findByEmployeeId(employeeId);
+        if (list.isEmpty()) {
+            throw new ApplicationNotFoundException(employeeId);
+        }
+        ApplicationWorkFlow workflow = list.get(list.size() - 1);
 
         return new ApplicationWorkFlowResult(
                 workflow.getEmployeeId(),
@@ -80,8 +85,11 @@ public class OnboardingService {
         );
 
         // status: Pending
-        ApplicationWorkFlow workflow = workFlowRepository.findByEmployeeID(employeeId)
-                .orElseThrow(() -> new ApplicationNotFoundException(employeeId));
+        List<ApplicationWorkFlow> list = workFlowRepository.findByEmployeeId(employeeId);
+        if (list.isEmpty()) {
+            throw new ApplicationNotFoundException(employeeId);
+        }
+        ApplicationWorkFlow workflow = list.get(list.size() - 1);
         workflow.setStatus(ApplicationStatus.PENDING);
         workFlowRepository.save(workflow);
     }

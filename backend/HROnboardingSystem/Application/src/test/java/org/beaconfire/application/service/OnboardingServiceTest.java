@@ -3,6 +3,7 @@ package org.beaconfire.application.service;
 import org.beaconfire.application.document.Employee;
 import org.beaconfire.application.dto.ApiResponse;
 import org.beaconfire.application.dto.ApplicationWorkFlowResult;
+import org.beaconfire.application.entity.ApplicationStatus;
 import org.beaconfire.application.entity.ApplicationWorkFlow;
 import org.beaconfire.application.exception.ApplicationNotFoundException;
 import org.beaconfire.application.feign.EmployeeClient;
@@ -21,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -75,8 +77,8 @@ class OnboardingServiceTest {
 
         ApplicationWorkFlow savedWorkflow = captor.getValue();
 
-        assertEquals("EMP123", savedWorkflow.getEmployeeID());
-        assertEquals("Pending", savedWorkflow.getStatus());
+        assertEquals("EMP123", savedWorkflow.getEmployeeId());
+        assertEquals(ApplicationStatus.PENDING, savedWorkflow.getStatus());
         assertEquals("Onboarding", savedWorkflow.getApplicationType());
     }
 
@@ -84,13 +86,14 @@ class OnboardingServiceTest {
     void applicationStatusTest() {
         // given
         ApplicationWorkFlow workflow = buildWorkflow("EMP-001", "Pending", "Onboarding", null);
-        when(workFlowRepository.findByEmployeeID("EMP-001")).thenReturn(Optional.of(workflow));
+        when(workFlowRepository.findByEmployeeId("EMP-001")).thenReturn(Arrays.asList(workflow));
 
         // when
         ApplicationWorkFlowResult result = onboardingService.getApplicationStatus("EMP-001");
 
         // then
         assertThat(result.getEmployeeID()).isEqualTo("EMP-001");
+        assertThat(result.getStatus()).isEqualTo("PENDING");
         assertThat(result.getStatus()).isEqualTo("Pending");
         assertThat(result.getApplicationType()).isEqualTo("Onboarding");
     }
@@ -121,7 +124,7 @@ class OnboardingServiceTest {
         patch.setFirstName("Updated");
 
         ApplicationWorkFlow workflow = buildWorkflow("EMP-003", "Rejected", "Onboarding", "Rejected comment");
-        when(workFlowRepository.findByEmployeeID("EMP-003")).thenReturn(Optional.of(workflow));
+        when(workFlowRepository.findByEmployeeId("EMP-003")).thenReturn(Arrays.asList(workflow));
 
         ResponseEntity<ApiResponse<Void>> mockResponse =
                 ResponseEntity.ok(new ApiResponse<>("ok", null));
@@ -142,14 +145,15 @@ class OnboardingServiceTest {
         // then
         ArgumentCaptor<ApplicationWorkFlow> captor = ArgumentCaptor.forClass(ApplicationWorkFlow.class);
         verify(workFlowRepository).save(captor.capture());
-        assertThat(captor.getValue().getStatus()).isEqualTo("Pending");
+        assertThat(captor.getValue().getStatus()).isEqualTo(ApplicationStatus.PENDING);
     }
 
+
     private ApplicationWorkFlow buildWorkflow(String employeeId, String status,
-                                               String type, String comment) {
+                                              String type, String comment) {
         ApplicationWorkFlow w = new ApplicationWorkFlow();
-        w.setEmployeeID(employeeId);
-        w.setStatus(status);
+        w.setEmployeeId(employeeId);
+        w.setStatus(ApplicationStatus.valueOf(status));
         w.setApplicationType(type);
         w.setComment(comment);
         w.setCreateDate(LocalDateTime.now());

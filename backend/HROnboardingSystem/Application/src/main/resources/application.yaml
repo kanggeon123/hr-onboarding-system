@@ -4,7 +4,7 @@ spring:
   application:
     name: Application
   datasource:
-    url: jdbc:mysql://application-service-db.ch6ai0euopi5.us-east-2.rds.amazonaws.com:3306/application?useSSL=false&serverTimezone=UTC
+    url: jdbc:mysql://application-service-db.ch6ai0euopi5.us-east-2.rds.amazonaws.com:3306/application?useSSL=false&serverTimezone=UTC&zeroDateTimeBehavior=convertToNull
     username: admin
     password: ***REMOVED***
     driver-class-name: com.mysql.cj.jdbc.Driver
