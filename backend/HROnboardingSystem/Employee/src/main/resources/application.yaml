@@ -1,5 +1,27 @@
 spring:
   application:
     name: Employee
+
+  data:
+    mongodb:
+      uri: mongodb+srv://t3:***REMOVED***@t3mongodb.uatiejk.mongodb.net/?appName=t3mongodb
+      database: t3mongodb
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
 server:
   port: 8083
+  error:
+    include-message: always
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://localhost:10086/eureka
+

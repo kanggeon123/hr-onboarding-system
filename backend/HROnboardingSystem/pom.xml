@@ -18,11 +18,13 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>Application</module>
+        <module>Email</module>
+        <module>Employee</module>
         <module>Eureka</module>
         <module>Gateway</module>
+        <module>Housing</module>
         <module>SpringConfig</module>
-        <module>Application</module>
-        <module>Employee</module>
     </modules>
 
 
@@ -43,5 +45,6 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
 
 </project>
