@@ -1,10 +1,14 @@
 package org.beaconfire.employee.service;
 
 import org.beaconfire.employee.dto.EmployeeProfileResponse;
+import org.beaconfire.employee.dto.EmployeeSummaryResponse;
 import org.beaconfire.employee.dto.UpdateEmployeeProfileRequest;
 import org.beaconfire.employee.entity.Employee;
 import org.beaconfire.employee.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class EmployeeService  {
@@ -51,27 +55,58 @@ public class EmployeeService  {
         return mapToEmployeeProfileResponse(saveEmployee);
     }
 
+    public List<EmployeeSummaryResponse> getAllEmployees() {
+        return employeeRepository.findAllByOrderByUserIdAsc()
+            .stream()
+            .map(this::mapToEmployeeSummaryResponse)
+            .collect(Collectors.toList());
+    }
+
+    public List<EmployeeSummaryResponse> searchEmployees(String keyword) {
+        return employeeRepository
+            .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrPreferredNameContainingIgnoreCase(
+                keyword,
+                keyword,
+                keyword
+            )
+            .stream()
+            .map(this::mapToEmployeeSummaryResponse)
+            .collect(Collectors.toList());
+    }
+
     private EmployeeProfileResponse mapToEmployeeProfileResponse(Employee employee){
         return new EmployeeProfileResponse(
-                employee.getId(),
-                employee.getUserId(),
-                employee.getFirstName(),
-                employee.getLastName(),
-                employee.getMiddleName(),
-                employee.getPreferredName(),
-                employee.getAvatarUrl(),
-                employee.getDateOfBirth(),
-                employee.getGender(),
-                getLastFourDigits(employee.getSsn()),
-                employee.getPersonalEmail(),
-                employee.getWorkEmail(),
-                employee.getCellPhone(),
-                employee.getWorkPhone(),
-                employee.getWorkAuthorization(),
-                employee.getWorkAuthorizationStartDate(),
-                employee.getWorkAuthorizationEndDate(),
-                employee.getEmploymentStartDate(),
-                employee.getEmploymentEndDate()
+            employee.getId(),
+            employee.getUserId(),
+            employee.getFirstName(),
+            employee.getLastName(),
+            employee.getMiddleName(),
+            employee.getPreferredName(),
+            employee.getAvatarUrl(),
+            employee.getDateOfBirth(),
+            employee.getGender(),
+            getLastFourDigits(employee.getSsn()),
+            employee.getPersonalEmail(),
+            employee.getWorkEmail(),
+            employee.getCellPhone(),
+            employee.getWorkPhone(),
+            employee.getWorkAuthorization(),
+            employee.getWorkAuthorizationStartDate(),
+            employee.getWorkAuthorizationEndDate(),
+            employee.getEmploymentStartDate(),
+            employee.getEmploymentEndDate()
+        );
+    }
+
+    private EmployeeSummaryResponse mapToEmployeeSummaryResponse(Employee employee){
+        return new EmployeeSummaryResponse(
+            employee.getId(),
+            employee.getUserId(),
+            buildLegalFullName(employee),
+            employee.getPreferredName(),
+            getLastFourDigits(employee.getSsn()),
+            employee.getEmploymentStartDate(),
+            employee.getWorkAuthorization()
         );
     }
 
@@ -80,5 +115,23 @@ public class EmployeeService  {
             return null;
         }
         return ssn.substring(ssn.length() - 4);
+    }
+
+    private String buildLegalFullName(Employee employee){
+        StringBuilder fullName = new StringBuilder();
+
+        if(employee.getFirstName() != null){
+            fullName.append(employee.getFirstName());
+        }
+
+        if(employee.getMiddleName() != null && !employee.getMiddleName().isEmpty()){
+            fullName.append(employee.getMiddleName());
+        }
+
+        if(employee.getLastName() != null){
+            fullName.append(employee.getLastName());
+        }
+
+        return fullName.toString().trim();
     }
 }
