@@ -1,41 +1,34 @@
 package org.beaconfire.application.entity;
 
 import lombok.Data;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-
 import javax.persistence.*;
 import java.time.LocalDateTime;
 
 @Data
 @Entity
-@Table(name = "ApplicationWorkFlow")
+@Table(name = "application_workflow")
 public class ApplicationWorkFlow {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ID")
     private Integer id;
 
-    @Column(name = "EmployeeID", length = 100, nullable = false)
-    private String employeeID;
+    @Column(name = "employee_id", length = 100)
+    private String employeeId;
 
-    // for insert
-    @CreationTimestamp
-    @Column(name = "CreateDate", nullable = false, updatable = false)
+    @Column(name = "create_date")
     private LocalDateTime createDate;
 
-    // for update
-    @UpdateTimestamp
-    @Column(name = "LastModificationDate", nullable = false)
+    @Column(name = "last_modification_date")
     private LocalDateTime lastModificationDate;
 
-    @Column(name = "Status", length = 50, nullable = false)
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 50)
+    private ApplicationStatus status;
 
-    @Column(name = "Comment", columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     private String comment;
 
-    @Column(name = "ApplicationType", length = 100, nullable = false)
+    @Column(name = "application_type", length = 100)
     private String applicationType;
 }
