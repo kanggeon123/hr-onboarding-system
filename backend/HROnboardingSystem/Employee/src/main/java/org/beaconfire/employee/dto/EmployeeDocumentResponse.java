@@ -15,6 +15,7 @@ public class EmployeeDocumentResponse {
     private Long id;
     private String documentName;
     private String documentType;
-    private String s3Key;
+    private String previewUrl;
+    private String downloadUrl;
     private LocalDateTime createdDate;
 }

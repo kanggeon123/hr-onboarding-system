@@ -18,12 +18,15 @@ public class EmployeeService  {
 
     private final EmployeeRepository employeeRepository;
     private final EmployeeDocumentRepository employeeDocumentRepository;
+    private final S3Service s3Service;
 
     public EmployeeService(
             EmployeeRepository employeeRepository,
-            EmployeeDocumentRepository employeeDocumentRepository) {
+            EmployeeDocumentRepository employeeDocumentRepository,
+            S3Service s3Service) {
         this.employeeRepository = employeeRepository;
         this.employeeDocumentRepository = employeeDocumentRepository;
+        this.s3Service = s3Service;
     }
 
     public EmployeeProfileResponse getEmployeeId(Long id){
@@ -125,11 +128,15 @@ public class EmployeeService  {
     }
 
     private EmployeeDocumentResponse mapToEmployeeDocumentResponse(EmployeeDocument document){
+        String previewUrl = s3Service.generatePreviewURL(document.getS3Key());
+        String downloadUrl = s3Service.generateDownloadURL(document.getS3Key(), document.getDocumentName());
+
         return new EmployeeDocumentResponse(
             document.getId(),
             document.getDocumentName(),
             document.getDocumentType(),
-            document.getS3Key(),
+            previewUrl,
+            downloadUrl,
             document.getCreatedDate()
         );
     }
