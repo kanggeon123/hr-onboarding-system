@@ -1,9 +1,9 @@
 package org.beaconfire.employee.repository;
 
-import org.beaconfire.employee.document.Employee;
-import org.springframework.data.mongodb.repository.MongoRepository;
+import org.beaconfire.employee.entity.Employee;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface EmployeeRepository extends MongoRepository<Employee, String> {
+public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 }
