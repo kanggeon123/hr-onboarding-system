@@ -1,5 +1,6 @@
 package org.beaconfire.application.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.beaconfire.application.document.Employee;
 import org.beaconfire.application.document.VisaStatusDoc;
@@ -178,14 +179,21 @@ public class ApplicationWorkFlowService {
         updateApplication(applicationId, nextStatus, null);
 
         // email
-        Employee emp = getEmployee(employeeId);
-        String email = (emp != null && emp.getEmail() != null) ? emp.getEmail() : "";
+        try {
+            Employee emp = getEmployee(employeeId);
+            String email = (emp != null && emp.getEmail() != null) ? emp.getEmail() : "";
 
-        EmailMessage emailMessage = new EmailMessage();
-        emailMessage.setTo(email);
-        emailMessage.setSubject("OPT Application Status Updated");
-        emailMessage.setBody("Your OPT application status has been updated to: " + nextStatus.name());
-        rabbitTemplate.convertAndSend(emailQueue, emailMessage);
+            EmailMessage emailMessage = new EmailMessage();
+            emailMessage.setTo(email);
+            emailMessage.setSubject("OPT Application Status Updated");
+            emailMessage.setBody("Your OPT application status has been updated to: " + nextStatus.name());
+
+            ObjectMapper mapper = new ObjectMapper();
+            String json = mapper.writeValueAsString(emailMessage);
+            rabbitTemplate.convertAndSend(emailQueue, json);
+        } catch (Exception e) {
+            log.error("Failed to send email notification", e);
+        }
 
         return new ApiResponse<>("Document uploaded and status updated to " + nextStatus.name(),
                         null);
