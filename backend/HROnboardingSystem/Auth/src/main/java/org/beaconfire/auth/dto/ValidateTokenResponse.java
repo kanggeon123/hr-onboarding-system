@@ -1,11 +1,16 @@
 package org.beaconfire.auth.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Builder;
+import lombok.Getter;
 
-@Data
-@AllArgsConstructor
+import java.time.LocalDateTime;
+
+@Getter
+@Builder
 public class ValidateTokenResponse {
 
     private boolean valid;
+    private String email;
+    private LocalDateTime expirationDate;
+    private String message;
 }

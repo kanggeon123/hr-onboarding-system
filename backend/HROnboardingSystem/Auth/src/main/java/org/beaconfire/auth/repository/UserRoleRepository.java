@@ -2,8 +2,13 @@ package org.beaconfire.auth.repository;
 
 import org.beaconfire.auth.entity.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-@Repository
-public interface UserRoleRepository extends JpaRepository<UserRole, Integer> {
+import java.util.List;
+
+public interface UserRoleRepository extends JpaRepository<UserRole, Long> {
+
+    @Query("SELECT ur FROM UserRole ur JOIN FETCH ur.role WHERE ur.user.id = :userId AND ur.activeFlag = true")
+    List<UserRole> findActiveRolesByUserId(@Param("userId") Long userId);
 }

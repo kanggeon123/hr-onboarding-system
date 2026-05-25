@@ -1,18 +1,14 @@
 package org.beaconfire.auth.entity;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.*;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "Role")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -21,19 +17,33 @@ public class Role {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
-    private Integer id;
+    private Long id;
 
-    @Column(name = "RoleName", nullable = false, unique = true, length = 100)
+    @Column(name = "RoleName", nullable = false, unique = true, length = 50)
     private String roleName;
 
-    @Column(name = "RoleDescription", columnDefinition = "TEXT")
+    @Column(name = "RoleDescription", length = 255)
     private String roleDescription;
 
-    @CreationTimestamp
-    @Column(name = "CreateDate", nullable = false, updatable = false)
+    @Column(name = "CreateDate", nullable = false)
     private LocalDateTime createDate;
 
-    @UpdateTimestamp
     @Column(name = "LastModificationDate", nullable = false)
     private LocalDateTime lastModificationDate;
+
+    @PrePersist
+    public void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        if (createDate == null) {
+            createDate = now;
+        }
+        if (lastModificationDate == null) {
+            lastModificationDate = now;
+        }
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        lastModificationDate = LocalDateTime.now();
+    }
 }

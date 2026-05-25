@@ -1,18 +1,16 @@
 package org.beaconfire.auth.entity;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.*;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "User")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -21,9 +19,9 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
-    private Integer id;
+    private Long id;
 
-    @Column(name = "Username", nullable = false, length = 100)
+    @Column(name = "Username", nullable = false, unique = true, length = 100)
     private String username;
 
     @Column(name = "Email", nullable = false, unique = true, length = 255)
@@ -32,14 +30,35 @@ public class User {
     @Column(name = "Password", nullable = false, length = 255)
     private String password;
 
-    @CreationTimestamp
-    @Column(name = "CreateDate", nullable = false, updatable = false)
+    @Column(name = "CreateDate", nullable = false)
     private LocalDateTime createDate;
 
-    @UpdateTimestamp
     @Column(name = "LastModificationDate", nullable = false)
     private LocalDateTime lastModificationDate;
 
     @Column(name = "ActiveFlag", nullable = false)
-    private Integer activeFlag;
+    private Boolean activeFlag;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<UserRole> userRoles = new ArrayList<>();
+
+    @PrePersist
+    public void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        if (createDate == null) {
+            createDate = now;
+        }
+        if (lastModificationDate == null) {
+            lastModificationDate = now;
+        }
+        if (activeFlag == null) {
+            activeFlag = true;
+        }
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        lastModificationDate = LocalDateTime.now();
+    }
 }

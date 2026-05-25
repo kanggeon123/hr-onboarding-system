@@ -1,11 +1,51 @@
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout } from '../../store/userSlice/user.slice';
+import { isHr } from '../../constants/auth';
 import './NavBar.scss';
 
 const NavBar = () => {
-    return (
-        <div className="navbar">
-            <h1>NavBar</h1>
-        </div>
-    )
-}
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { user, isAuthenticated } = useSelector((state) => state.user);
+
+  if (!isAuthenticated || !user) {
+    return null;
+  }
+
+  const hrUser = isHr(user.roles);
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate('/login');
+  };
+
+  return (
+    <nav className="navbar">
+      <div className="navbar__brand">BeaconFire Onboarding</div>
+
+      <div className="navbar__links">
+        {hrUser ? (
+          <>
+            <NavLink to="/hr/home">Home</NavLink>
+            <NavLink to="/hr/visa-status">Visa Status</NavLink>
+            <NavLink to="/hr/hiring">Hiring Management</NavLink>
+          </>
+        ) : (
+          <>
+            <NavLink to="/employee/home">Home</NavLink>
+            <NavLink to="/employee/personal-information">Personal Information</NavLink>
+            <NavLink to="/employee/visa-status">Visa Status</NavLink>
+          </>
+        )}
+      </div>
+
+      <div className="navbar__user">
+        <span>{user.username}</span>
+        <button type="button" onClick={handleLogout}>Logout</button>
+      </div>
+    </nav>
+  );
+};
 
 export default NavBar;

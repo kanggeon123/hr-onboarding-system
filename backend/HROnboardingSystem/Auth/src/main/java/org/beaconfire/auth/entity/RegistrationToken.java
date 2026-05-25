@@ -1,16 +1,14 @@
 package org.beaconfire.auth.entity;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "RegistrationToken")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -19,9 +17,9 @@ public class RegistrationToken {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
-    private Integer id;
+    private Long id;
 
-    @Column(name = "Token", nullable = false, unique = true, length = 512)
+    @Column(name = "Token", nullable = false, unique = true, length = 64)
     private String token;
 
     @Column(name = "Email", nullable = false, length = 255)
@@ -31,5 +29,15 @@ public class RegistrationToken {
     private LocalDateTime expirationDate;
 
     @Column(name = "CreateBy", nullable = false)
-    private Integer createBy;
+    private Long createBy;
+
+    @Column(name = "CreateDate", nullable = false)
+    private LocalDateTime createDate;
+
+    @PrePersist
+    public void prePersist() {
+        if (createDate == null) {
+            createDate = LocalDateTime.now();
+        }
+    }
 }

@@ -1,18 +1,14 @@
 package org.beaconfire.auth.entity;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.*;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "UserRole")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -21,22 +17,41 @@ public class UserRole {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
-    private Integer id;
+    private Long id;
 
-    @Column(name = "UserID", nullable = false)
-    private Integer userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "UserID", nullable = false)
+    private User user;
 
-    @Column(name = "RoleID", nullable = false)
-    private Integer roleId;
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "RoleID", nullable = false)
+    private Role role;
 
     @Column(name = "ActiveFlag", nullable = false)
-    private Integer activeFlag;
+    private Boolean activeFlag;
 
-    @CreationTimestamp
-    @Column(name = "CreateDate", nullable = false, updatable = false)
+    @Column(name = "CreateDate", nullable = false)
     private LocalDateTime createDate;
 
-    @UpdateTimestamp
     @Column(name = "LastModificationDate", nullable = false)
     private LocalDateTime lastModificationDate;
+
+    @PrePersist
+    public void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        if (createDate == null) {
+            createDate = now;
+        }
+        if (lastModificationDate == null) {
+            lastModificationDate = now;
+        }
+        if (activeFlag == null) {
+            activeFlag = true;
+        }
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        lastModificationDate = LocalDateTime.now();
+    }
 }
