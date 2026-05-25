@@ -26,9 +26,6 @@
         <module>Gateway</module>
         <module>Housing</module>
         <module>SpringConfig</module>
-        <module>Auth</module>
-        <module>Application</module>
-        <module>Employee</module>
     </modules>
 
 

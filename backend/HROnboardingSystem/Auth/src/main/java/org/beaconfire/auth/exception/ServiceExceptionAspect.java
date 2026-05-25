@@ -6,6 +6,8 @@ import org.aspectj.lang.annotation.Aspect;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
 
 @Aspect
@@ -19,6 +21,16 @@ public class ServiceExceptionAspect {
         try {
             return joinPoint.proceed();
         } catch (AuthException ex) {
+            throw ex;
+        } catch (InternalAuthenticationServiceException ex) {
+            Throwable cause = ex.getCause();
+            if (cause instanceof AuthException) {
+                throw (AuthException) cause;
+            }
+            log.error("Authentication service error in {}: {}", joinPoint.getSignature().getName(), ex.getMessage(), ex);
+            throw new AuthException("Authentication failed", HttpStatus.UNAUTHORIZED);
+        } catch (AuthenticationException ex) {
+            // e.g. BadCredentialsException — must reach GlobalExceptionHandler unchanged
             throw ex;
         } catch (IllegalArgumentException ex) {
             log.warn("Invalid argument in {}: {}", joinPoint.getSignature().getName(), ex.getMessage());
