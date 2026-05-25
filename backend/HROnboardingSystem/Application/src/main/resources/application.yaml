@@ -29,6 +29,15 @@ spring:
     multipart:
       max-file-size: 50MB
       max-request-size: 100MB
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+rabbitmq:
+  queue: email_queue
+
 aws:
   s3:
     region: us-east-1

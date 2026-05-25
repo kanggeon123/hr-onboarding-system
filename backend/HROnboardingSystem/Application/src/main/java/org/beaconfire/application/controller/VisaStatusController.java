@@ -1,11 +1,13 @@
 package org.beaconfire.application.controller;
 
+import org.beaconfire.application.dto.ApiResponse;
 import org.beaconfire.application.dto.ApplicationTrackingDto;
 import org.beaconfire.application.dto.VisaStatusDto;
 import org.beaconfire.application.entity.ApplicationStatus;
 import org.beaconfire.application.entity.ApplicationWorkFlow;
 import org.beaconfire.application.service.ApplicationWorkFlowService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -49,5 +51,12 @@ public class VisaStatusController {
                                                  @RequestParam ApplicationStatus status,
                                                  @RequestParam(required = false) String comment) {
         return applicationWorkFlowService.updateApplication(id, status, comment);
+    }
+
+    @PostMapping("/{id}/employee/{employeeId}/upload/opt")
+    public ApiResponse<String> uploadOptDocument(@PathVariable Integer id,
+                                                 @PathVariable String employeeId,
+                                                 @RequestParam("file") MultipartFile file) {
+        return applicationWorkFlowService.handleOptDocumentUpload(id, employeeId, file);
     }
 }
