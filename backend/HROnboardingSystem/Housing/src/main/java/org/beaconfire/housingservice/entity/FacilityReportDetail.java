@@ -29,10 +29,10 @@ public class FacilityReportDetail {
     @Column(name = "Comment", columnDefinition = "TEXT")
     private String comment;
 
-    @Column(name = "CreateDate")
+    @Column(name = "CreateDate", nullable = false)
     private LocalDateTime createDate;
 
-    @Column(name = "LastModificationDate")
+    @Column(name = "LastModificationDate", nullable = false)
     private LocalDateTime lastModificationDate;
 
     @PrePersist

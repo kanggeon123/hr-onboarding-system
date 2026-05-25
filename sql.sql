@@ -59,7 +59,7 @@ CREATE TABLE ApplicationWorkFlow (
 CREATE TABLE DigitalDocument (
     ID          INT AUTO_INCREMENT PRIMARY KEY,
     Type        VARCHAR(100)  NOT NULL,
-    isRequired  TINYINT(1)    NOT NULL DEFAULT 0,
+    isRequired  BOOLEAN       NOT NULL DEFAULT 0,
     Path        VARCHAR(500)  NOT NULL,
     Description TEXT,
     Title       VARCHAR(255)  NOT NULL
