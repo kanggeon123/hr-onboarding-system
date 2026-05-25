@@ -1,69 +1,71 @@
-import { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { generateRegistrationToken } from '../../../api/authApi';
-import '../../LoginPage/LoginPage.scss';
+import React, { useEffect, useState } from "react";
+import TokenGenerator from '../components/TokenGenerator.jsx';
+import ApplicationList from '../components/ApplicationList.jsx';
+import ApplicationReview from '../components/ApplicationReview.jsx';
+import { hiringApi } from '../services/hiringApi.js';
 
-const HiringManagementPage = () => {
-  const { token } = useSelector((state) => state.user);
-  const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
+export default function HiringManagementPage() {
+  const [applications, setApplications] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [loadingList, setLoadingList] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState(null);
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setLoading(true);
+  async function loadApplications() {
+    setLoadingList(true);
     setError('');
-    setResult(null);
-
     try {
-      const response = await generateRegistrationToken(email, token);
-      setResult(response);
+      const data = await hiringApi.listApplications();
+      setApplications(data);
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      setLoadingList(false);
     }
-  };
+  }
+
+  async function selectApplication(id) {
+    setError('');
+    try {
+      const data = await hiringApi.getApplication(id);
+      setSelected(data);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  function handleUpdated(updated) {
+    setSelected(updated);
+    setApplications((prev) => prev.map((item) => item.id === updated.id
+      ? { ...item, status: updated.status, lastModificationDate: updated.lastModificationDate }
+      : item
+    ));
+  }
+
+  useEffect(() => {
+    loadApplications();
+  }, []);
 
   return (
-    <div className="hiring-page">
-      <h1>Hiring Management</h1>
-      <p>Generate a registration token and share the link with a new hire.</p>
+    <main>
+      <nav className="nav">
+        <div className="brand">BeaconFire HR</div>
+        <a>Employee Profiles</a>
+        <a>Visa Status Management</a>
+        <a className="active">Hiring Management</a>
+        <a>House Management</a>
+      </nav>
 
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label className="auth-form__field">
-          <span>New Hire Email</span>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="newhire@company.com"
-            required
-          />
-        </label>
+      <header className="hero">
+        <h1>Hiring Management</h1>
+        <p>Generate registration tokens and review onboarding applications.</p>
+      </header>
 
-        {error && <p className="auth-form__error">{error}</p>}
-
-        <button type="submit" className="auth-form__submit" disabled={loading}>
-          {loading ? 'Generating...' : 'Generate Token and Send Email'}
-        </button>
-      </form>
-
-      {result && (
-        <div className="hiring-page__result">
-          <p><strong>Token:</strong> {result.token}</p>
-          <p><strong>Expires:</strong> {result.expirationDate}</p>
-          <p><strong>Registration link:</strong>{' '}
-            <a href={result.registrationLink} target="_blank" rel="noreferrer">
-              {result.registrationLink}
-            </a>
-          </p>
-          <p>{result.message}</p>
-        </div>
-      )}
-    </div>
+      {error && <div className="alert error global">{error}</div>}
+      <TokenGenerator />
+      <div className="layout">
+        <ApplicationList applications={applications} selectedId={selected?.id} onSelect={selectApplication} loading={loadingList} />
+        <ApplicationReview application={selected} onUpdated={handleUpdated} />
+      </div>
+    </main>
   );
-};
-
-export default HiringManagementPage;
+}

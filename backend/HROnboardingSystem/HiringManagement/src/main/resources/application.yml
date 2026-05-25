@@ -1,0 +1,39 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: hiring-management-service
+
+  data:
+    mongodb:
+      uri: mongodb+srv://t3_employee:***REMOVED***@t3mongodb.uatiejk.mongodb.net/t3mongodb?retryWrites=true&w=majority&appName=t3mongodb
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: hr-team@example.com
+    password: ***REMOVED***
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+hiring:
+  registration-token-hours: 3
+  registration-url: http://localhost:5173/register
+  hr-email-from: hr-team@example.com
+  email-enabled: true
+  email-log-enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
