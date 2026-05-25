@@ -27,7 +27,7 @@ public class FacilityController {
     @Operation(summary = "Create facility for a house")
     @PostMapping("/houses/{houseId}/facilities")
     public FacilityResponse createFacility(
-            @PathVariable Long houseId,
+            @PathVariable Integer houseId,
             @Valid @RequestBody CreateFacilityRequest request
     ) {
         return facilityService.createFacility(houseId, request);
@@ -37,7 +37,7 @@ public class FacilityController {
     @Operation(summary = "Update facility")
     @PutMapping("/facilities/{facilityId}")
     public FacilityResponse updateFacility(
-            @PathVariable Long facilityId,
+            @PathVariable Integer facilityId,
             @Valid @RequestBody UpdateFacilityRequest request
     ) {
         return facilityService.updateFacility(facilityId, request);
@@ -46,7 +46,7 @@ public class FacilityController {
     @PreAuthorize("hasRole('HR')")
     @Operation(summary = "Delete facility")
     @DeleteMapping("/facilities/{facilityId}")
-    public void deleteFacility(@PathVariable Long facilityId) {
+    public void deleteFacility(@PathVariable Integer facilityId) {
         facilityService.deleteFacility(facilityId);
     }
 }

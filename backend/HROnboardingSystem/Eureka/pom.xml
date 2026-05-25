@@ -54,6 +54,43 @@
             <artifactId>spring-cloud-starter-config</artifactId>
         </dependency>
 
+        <!-- eureka client -->
+        <!-- <dependency> -->
+        <!--     <groupId>org.springframework.cloud</groupId> -->
+        <!--     <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId> -->
+        <!-- </dependency> -->
+
+        <!-- jacoco -->
+        <!-- <dependency> -->
+        <!--     <groupId>org.jacoco</groupId> -->
+        <!--     <artifactId>jacoco-maven-plugin</artifactId> -->
+        <!--     <version>0.8.7</version> -->
+        <!--     <type>maven-plugin</type> -->
+        <!-- </dependency> -->
+
+        <!-- bus amqp -->
+        <!-- <dependency> -->
+        <!--     <groupId>org.springframework.cloud</groupId> -->
+        <!--     <artifactId>spring-cloud-starter-bus-amqp</artifactId> -->
+        <!-- </dependency> -->
+
+        <!-- swagger -->
+        <!-- <dependency> -->
+        <!--     <groupId>io.springfox</groupId> -->
+        <!--     <artifactId>springfox-swagger2</artifactId> -->
+        <!--     <version>3.0.0</version> -->
+        <!-- </dependency> -->
+        <!-- <dependency> -->
+        <!--     <groupId>io.springfox</groupId> -->
+        <!--     <artifactId>springfox-boot-starter</artifactId> -->
+        <!--     <version>3.0.0</version> -->
+        <!-- </dependency> -->
+        <!-- <dependency> -->
+        <!--     <groupId>io.springfox</groupId> -->
+        <!--     <artifactId>springfox-swagger-ui</artifactId> -->
+        <!--     <version>2.9.2</version> -->
+        <!-- </dependency> -->
+
     </dependencies>
 
     <build>

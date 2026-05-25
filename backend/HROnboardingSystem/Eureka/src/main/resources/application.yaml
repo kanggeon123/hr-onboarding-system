@@ -2,17 +2,8 @@ spring:
   application:
     name: eureka-service
 
-#  config:
-#    import: optional:configserver:http://localhost:8888
-#
-
-
-eureka:
-  instance:
-    hostname: localhost
-  client:
-    fetch-registry: false
-    register-with-eureka: false
-
-server:
-  port: 10086
+  config:
+    import: optional:configserver:http://localhost:8888
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher

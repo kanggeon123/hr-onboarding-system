@@ -12,7 +12,7 @@ import lombok.*;
 public class CreateFacilityReportRequest {
 
     @NotNull(message = "Facility ID is required")
-    private Long facilityId;
+    private Integer facilityId;
 
     @NotBlank(message = "Employee ID is required")
     private String employeeId;

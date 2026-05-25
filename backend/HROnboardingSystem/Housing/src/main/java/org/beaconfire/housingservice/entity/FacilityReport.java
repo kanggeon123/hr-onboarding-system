@@ -17,16 +17,16 @@ public class FacilityReport {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
-    private Long id;
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "FacilityID", nullable = false)
     private Facility facility;
 
-    @Column(name = "EmployeeID", nullable = false, length = 100)
+    @Column(name = "EmployeeID", nullable = false, columnDefinition = "CHAR(24)")
     private String employeeId;
 
-    @Column(name = "Title", nullable = false, length = 150)
+    @Column(name = "Title", nullable = false, length = 255)
     private String title;
 
     @Column(name = "Description", columnDefinition = "TEXT")

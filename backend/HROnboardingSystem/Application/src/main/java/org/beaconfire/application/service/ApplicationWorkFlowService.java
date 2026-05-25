@@ -43,7 +43,7 @@ public class ApplicationWorkFlowService {
 
     // Employee Visa Status Management
     public ApplicationWorkFlow getEmployeeVisaStatus(String employeeId) {
-        List<ApplicationWorkFlow> records = applicationWorkFlowRepository.findByEmployeeId(employeeId);
+        List<ApplicationWorkFlow> records = applicationWorkFlowRepository.findByEmployeeID(employeeId);
         if (records.isEmpty()) {
             return null;
         }
@@ -61,7 +61,7 @@ public class ApplicationWorkFlowService {
             Long days = null;
             List<DocumentDto> documents = null;
 
-            Employee emp = getEmployee(record.getEmployeeId());
+            Employee emp = getEmployee(record.getEmployeeID());
             if (emp != null) {
                 name = emp.getFirstName() + " " + emp.getLastName();
 
@@ -92,15 +92,15 @@ public class ApplicationWorkFlowService {
             }
 
             return VisaStatusDto.builder()
-                    .employeeId(record.getEmployeeId())
+                    .employeeId(record.getEmployeeID())
                     .name(name)
                     .workAuthorization(workAuth)
                     .expirationDate(expDate)
                     .daysLeft(days)
                     .documents(documents)
                     .applicationId(record.getId())
-                    .applicationStatus(record.getStatus().name())
-                    .action(getAction(record.getStatus()))
+                    .applicationStatus(record.getStatus())
+                    .action(getAction(ApplicationStatus.valueOf(record.getStatus())))
                     .build();
         }).collect(Collectors.toList());
     }
@@ -112,7 +112,7 @@ public class ApplicationWorkFlowService {
         return records.stream().map(record -> {
             String name = null;
 
-            Employee emp = getEmployee(record.getEmployeeId());
+            Employee emp = getEmployee(record.getEmployeeID());
             if (emp != null) {
                 name = emp.getFirstName() + " " + emp.getLastName();
             }
@@ -121,7 +121,7 @@ public class ApplicationWorkFlowService {
                     .id(record.getId())
                     .name(name)
                     .applicationType(record.getApplicationType())
-                    .status(record.getStatus().name())
+                    .status(record.getStatus())
                     .lastModificationDate(record.getLastModificationDate())
                     .build();
         }).collect(Collectors.toList());
@@ -129,25 +129,25 @@ public class ApplicationWorkFlowService {
 
     // application
     public ApplicationWorkFlow createApplication(String employeeId, String applicationType, ApplicationStatus status) {
-        List<ApplicationWorkFlow> existing = applicationWorkFlowRepository.findByEmployeeId(employeeId);
+        List<ApplicationWorkFlow> existing = applicationWorkFlowRepository.findByEmployeeID(employeeId);
         boolean hasActive = existing.stream()
                 .filter(r -> r.getApplicationType().equals(applicationType))
-                .anyMatch(r -> r.getStatus() != ApplicationStatus.APPROVED && r.getStatus() != ApplicationStatus.REJECTED);
+                .anyMatch(r -> ApplicationStatus.valueOf(r.getStatus()) != ApplicationStatus.APPROVED && ApplicationStatus.valueOf(r.getStatus()) != ApplicationStatus.REJECTED);
         if (hasActive) {
             throw new RuntimeException("Employee already has an active " + applicationType + " application");
         }
 
         ApplicationWorkFlow workflow = new ApplicationWorkFlow();
-        workflow.setEmployeeId(employeeId);
+        workflow.setEmployeeID(employeeId);
         workflow.setApplicationType(applicationType);
-        workflow.setStatus(status);
+        workflow.setStatus(status.name());
         return applicationWorkFlowRepository.save(workflow);
     }
 
     public ApplicationWorkFlow updateApplication(Integer id, ApplicationStatus status, String comment) {
         ApplicationWorkFlow record = applicationWorkFlowRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Application not found"));
-        record.setStatus(status);
+        record.setStatus(status.name());
         if (comment != null) {
             record.setComment(comment);
         }
@@ -166,7 +166,7 @@ public class ApplicationWorkFlowService {
                     + record.getApplicationType());
         }
 
-        if (!record.getEmployeeId().equals(employeeId)) {
+        if (!record.getEmployeeID().equals(employeeId)) {
             throw new RuntimeException("Application does not belong to this employee");
         }
 
@@ -175,7 +175,7 @@ public class ApplicationWorkFlowService {
         String fileUrl = s3Service.uploadFile(file);
 
         // update
-        ApplicationStatus nextStatus = getNextStatus(record.getStatus());
+        ApplicationStatus nextStatus = getNextStatus(ApplicationStatus.valueOf(record.getStatus()));
         updateApplication(applicationId, nextStatus, null);
 
         // email

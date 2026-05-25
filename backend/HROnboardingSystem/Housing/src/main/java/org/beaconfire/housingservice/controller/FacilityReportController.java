@@ -26,7 +26,7 @@ public class FacilityReportController {
     @Operation(summary = "Get reports by house ID with pagination")
     @GetMapping("/houses/{houseId}/reports")
     public PagedResponse<FacilityReportResponse> getReportsByHouseId(
-            @PathVariable Long houseId,
+            @PathVariable Integer houseId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size
     ) {
@@ -35,7 +35,7 @@ public class FacilityReportController {
 
     @Operation(summary = "Get facility report by ID")
     @GetMapping("/reports/{reportId}")
-    public FacilityReportResponse getReportById(@PathVariable Long reportId) {
+    public FacilityReportResponse getReportById(@PathVariable Integer reportId) {
         return facilityReportService.getReportById(reportId);
     }
 
@@ -50,7 +50,7 @@ public class FacilityReportController {
     @Operation(summary = "Add comment to facility report")
     @PostMapping("/reports/{reportId}/comments")
     public FacilityReportDetailResponse addComment(
-            @PathVariable Long reportId,
+            @PathVariable Integer reportId,
             @Valid @RequestBody CreateFacilityReportCommentRequest request
     ) {
         return facilityReportService.addComment(reportId, request);
@@ -59,7 +59,7 @@ public class FacilityReportController {
     @Operation(summary = "Update comment")
     @PutMapping("/comments/{commentId}")
     public FacilityReportDetailResponse updateComment(
-            @PathVariable Long commentId,
+            @PathVariable Integer commentId,
             @Valid @RequestBody UpdateFacilityReportCommentRequest request
     ) {
         return facilityReportService.updateComment(commentId, request);
@@ -69,7 +69,7 @@ public class FacilityReportController {
     @Operation(summary = "Update facility report status")
     @PutMapping("/reports/{reportId}/status")
     public FacilityReportResponse updateReportStatus(
-            @PathVariable Long reportId,
+            @PathVariable Integer reportId,
             @Valid @RequestBody UpdateFacilityReportStatusRequest request
     ) {
         return facilityReportService.updateReportStatus(reportId, request);

@@ -19,6 +19,8 @@ import EmergencyContactSection from '../../components/onboarding/EmergencyContac
 
 import './OnboardingPage.css';
 
+import {PENDING, REJECTED, APPROVED} from '../../constants/applicationStatus'
+
 export default function RevisionPage() {
     const { employeeId } = useParams();
     const dispatch = useDispatch();
@@ -42,7 +44,7 @@ export default function RevisionPage() {
         ])
             .then(([emp, status]) => {
                 dispatch(loadOnboarding(emp));
-                if (status?.Status === 'Rejected') {
+                if (status?.Status === REJECTED) {
                     setIsRejected(true);
                     if (status.Comment) setComment(status.Comment);
                 }

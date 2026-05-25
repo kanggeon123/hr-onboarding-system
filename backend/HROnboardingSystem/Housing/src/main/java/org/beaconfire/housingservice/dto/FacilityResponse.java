@@ -9,7 +9,7 @@ import lombok.*;
 @Builder
 public class FacilityResponse {
 
-    private Long facilityId;
+    private Integer facilityId;
 
     private String type;
 

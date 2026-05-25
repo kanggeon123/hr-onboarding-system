@@ -15,13 +15,13 @@ public class House {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
-    private Long id;
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "LandlordID", nullable = false)
     private Landlord landlord;
 
-    @Column(name = "Address", nullable = false, length = 255)
+    @Column(name = "Address", nullable = false, length = 500)
     private String address;
 
     @Column(name = "MaxOccupant", nullable = false)

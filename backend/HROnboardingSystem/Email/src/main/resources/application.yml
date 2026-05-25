@@ -1,6 +1,13 @@
+server:
+  port: 10002
+
 spring:
   application:
     name: Email
+
+  config:
+    import: optional:configserver:http://localhost:8888
+
   mail:
     host: smtp.gmail.com
     port: 587
@@ -17,12 +24,15 @@ spring:
     port: 5672
     username: guest
     password: guest
-  data:
-    mongodb:
-      uri: mongodb+srv://t3_email:***REMOVED***@t3mongodb.uatiejk.mongodb.net/t3mongodb
 
-server:
-  port: 8081
+
 
 rabbitmq:
   queue: email_queue
+
+
+#springdoc:
+#  api-docs:
+#    path: /v3/api-docs
+#  swagger-ui:
+#    path: /swagger-ui.html

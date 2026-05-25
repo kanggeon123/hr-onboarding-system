@@ -1,7 +1,7 @@
 import React from "react";
 
 import { useState } from 'react';
-import { hiringApi } from '../services/hiringApi.js';
+import { hiringApi } from '../../services/hiringApi';
 
 function ReadOnlyField({ label, value }) {
   return (

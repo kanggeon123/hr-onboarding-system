@@ -12,10 +12,10 @@ import java.util.Optional;
 public interface ApplicationWorkFlowRepository extends JpaRepository<ApplicationWorkFlow, Integer> {
 
     // Employee Visa Status Management
-    List<ApplicationWorkFlow> findByEmployeeId(String employeeId);
+    List<ApplicationWorkFlow> findByEmployeeID(String employeeID);
 
     // HR Visa Status Management
-    @Query("SELECT a FROM ApplicationWorkFlow a WHERE a.applicationType = :type AND a.id = (SELECT MAX(a2.id) FROM ApplicationWorkFlow a2 WHERE a2.employeeId = a.employeeId AND a2.applicationType = :type)")
+    @Query("SELECT a FROM ApplicationWorkFlow a WHERE a.applicationType = :type AND a.id = (SELECT MAX(a2.id) FROM ApplicationWorkFlow a2 WHERE a2.employeeID = a.employeeID AND a2.applicationType = :type)")
     List<ApplicationWorkFlow> findLatestByTypePerEmployee(@Param("type") String type);
 
     //

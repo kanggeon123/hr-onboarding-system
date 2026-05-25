@@ -19,11 +19,12 @@
 
     <modules>
         <module>Application</module>
-        <module>Auth</module>
+        <!-- <module>Auth</module> -->
         <module>Email</module>
         <module>Employee</module>
         <module>Eureka</module>
         <module>Gateway</module>
+        <module>HiringManagement</module>
         <module>Housing</module>
         <module>SpringConfig</module>
     </modules>
@@ -33,6 +34,7 @@
         <java.version>1.8</java.version>
         <!-- <spring-cloud.version>2021.0.1</spring-cloud.version> -->
         <spring-cloud.version>2021.0.3</spring-cloud.version>
+        <mysql.version>8.0.26</mysql.version>
     </properties>
 
     <dependencyManagement>
@@ -44,6 +46,12 @@
                 <type>pom</type>
                 <scope>import</scope>
 
+            </dependency>
+
+            <dependency>
+                <groupId>mysql</groupId>
+                <artifactId>mysql-connector-java</artifactId>
+                <version>${mysql.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface FacilityReportDetailRepository extends JpaRepository<FacilityReportDetail, Long> {
+public interface FacilityReportDetailRepository extends JpaRepository<FacilityReportDetail, Integer> {
 
-    List<FacilityReportDetail> findByFacilityReportIdOrderByCreateDateAsc(Long facilityReportId);
+    List<FacilityReportDetail> findByFacilityReportIdOrderByCreateDateAsc(Integer facilityReportId);
 }

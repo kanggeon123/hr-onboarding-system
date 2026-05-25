@@ -3,11 +3,11 @@
 # It is loaded before the main application.yml or application.yaml.
 spring:
   profiles:
-    active: dev # eureka-client-dev.yml(or yml)
+    active: dev # common-dev.yml(or yml)
 # This profile needs to match the server's profile
   cloud:
     config:
-      name: eureka-client # need to match the first config file in GitHub, By default use the application name
+      name: common # need to match the first config file in GitHub, By default use the application name
       uri: http://localhost:8888 # point to config server location
       label: main # branch
 # Getting cloud config from the server on port 8888

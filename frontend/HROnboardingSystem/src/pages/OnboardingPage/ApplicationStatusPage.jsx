@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { getApplicationStatus } from '../../services/api';
 import './ApplicationStatusPage.css';
 
+import { PENDING, REJECTED, APPROVED } from '../../constants/applicationStatus';
+
 export default function ApplicationStatusPage() {
     const { employeeId } = useParams();
     const navigate = useNavigate();
@@ -16,9 +18,9 @@ export default function ApplicationStatusPage() {
         }
         getApplicationStatus(employeeId)
             .then(data => {
-                if (data.Status === 'Approved') {
+                if (data.Status === APPROVED) {
                     navigate('/employee/home');
-                } else if (data.Status === 'Rejected') {
+                } else if (data.Status === REJECTED) {
                     navigate(`/application/${employeeId}/revise`);
                 }
             })

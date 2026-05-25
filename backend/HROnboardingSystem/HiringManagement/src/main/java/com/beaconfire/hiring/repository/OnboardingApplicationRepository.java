@@ -1,6 +1,5 @@
 package com.beaconfire.hiring.repository;
 
-import com.beaconfire.hiring.entity.OnboardingApplication;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.Optional;

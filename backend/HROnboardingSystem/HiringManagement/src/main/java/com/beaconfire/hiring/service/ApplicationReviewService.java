@@ -3,8 +3,6 @@ package com.beaconfire.hiring.service;
 import com.beaconfire.hiring.dto.ApplicationDetailResponse;
 import com.beaconfire.hiring.dto.ApplicationSummaryResponse;
 import com.beaconfire.hiring.dto.DecisionResponse;
-import com.beaconfire.hiring.entity.ApplicationDocument;
-import com.beaconfire.hiring.entity.OnboardingApplication;
 import com.beaconfire.hiring.enums.ApplicationStatus;
 import com.beaconfire.hiring.exception.ResourceNotFoundException;
 import com.beaconfire.hiring.repository.OnboardingApplicationRepository;
@@ -31,7 +29,7 @@ public class ApplicationReviewService {
 
     public List<ApplicationSummaryResponse> getOngoingApplications() {
         return applicationRepository.findAll().stream()
-                .filter(app -> app.getEffectiveStatus() != ApplicationStatus.COMPLETED)
+                .filter(app -> app.getEffectiveStatus() != ApplicationStatus.APPROVED)
                 .sorted(Comparator.comparing(OnboardingApplication::getEffectiveLastModificationDate).reversed())
                 .map(mapper::toSummary)
                 .toList();
@@ -62,7 +60,7 @@ public class ApplicationReviewService {
     public DecisionResponse approve(String id) {
         OnboardingApplication app = findApplication(id);
         ensureDecisionAllowed(app);
-        app.setStatus(ApplicationStatus.COMPLETED);
+        app.setStatus(ApplicationStatus.APPROVED);
         touch(app);
         applicationRepository.save(app);
         emailService.sendApplicationDecisionEmail(app.getEmail(), "APPROVED", "Your onboarding application has been approved.");
@@ -122,7 +120,7 @@ public class ApplicationReviewService {
     }
 
     private void ensureDecisionAllowed(OnboardingApplication app) {
-        if (app.getEffectiveStatus() == ApplicationStatus.COMPLETED) {
+        if (app.getEffectiveStatus() == ApplicationStatus.APPROVED) {
             throw new IllegalStateException("Completed applications cannot be changed");
         }
     }

@@ -31,7 +31,8 @@ export const registerUser = createAsyncThunk(
   'user/register',
   async (payload, { rejectWithValue }) => {
     try {
-      return await authApi.register(payload);
+      const data = await authApi.register(payload);
+      return data;
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -76,6 +77,10 @@ const userSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
+    setUser: (state, action) => {
+      state.user = { ...state.user, ...action.payload };
+      localStorage.setItem(AUTH_USER_KEY, JSON.stringify(state.user));
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -104,8 +109,13 @@ const userSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(registerUser.fulfilled, (state) => {
+      .addCase(registerUser.fulfilled, (state, action) => {
         state.loading = false;
+        state.user = {
+          userId: action.payload.userId,
+          username: action.payload.username,
+          email: action.payload.email,
+        };
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
@@ -130,5 +140,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { logout, clearError } = userSlice.actions;
+export const { logout, clearError, setUser } = userSlice.actions;
 export default userSlice.reducer;

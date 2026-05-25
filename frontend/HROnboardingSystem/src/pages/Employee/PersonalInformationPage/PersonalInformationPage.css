@@ -1,0 +1,94 @@
+/* ── Page wrapper ─────────────────────────────── */
+.pi-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.pi-page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 24px 0;
+}
+
+/* ── Reuse section-card / section-title / section-grid from section.css ── */
+.section-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 20px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.section-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+
+@media (max-width: 600px) {
+  .section-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Read-only field ──────────────────────────── */
+.info-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.info-value {
+  font-size: 15px;
+  color: #111827;
+  font-weight: 400;
+  word-break: break-word;
+}
+
+/* ── Multiple emergency contacts ─────────────── */
+.contact-block + .contact-block {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px dashed #e5e7eb;
+}
+
+.contact-index {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  margin: 0 0 12px 0;
+}
+
+/* ── Status messages ──────────────────────────── */
+.pi-loading {
+  color: #6b7280;
+  font-size: 15px;
+  margin: 48px auto;
+  text-align: center;
+}
+
+.pi-error {
+  color: #dc2626;
+  font-size: 15px;
+  margin: 48px auto;
+  text-align: center;
+}

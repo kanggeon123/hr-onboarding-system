@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import TokenGenerator from '../components/TokenGenerator.jsx';
-import ApplicationList from '../components/ApplicationList.jsx';
-import ApplicationReview from '../components/ApplicationReview.jsx';
-import { hiringApi } from '../services/hiringApi.js';
+import TokenGenerator from '../../../components/onboarding/TokenGenerator.jsx';
+import ApplicationList from '../../../components/onboarding/ApplicationList.jsx';
+import ApplicationReview from '../../../components/onboarding/ApplicationReview.jsx';
+import { hiringApi } from '../../../services/hiringApi.js';
 
 export default function HiringManagementPage() {
   const [applications, setApplications] = useState([]);

@@ -1,8 +1,13 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8082/api/hr/hiring';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:10000/api/hr/hiring';
+
+function getAuthHeader() {
+  const token = localStorage.getItem('hr_auth_token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeader(), ...(options.headers || {}) },
     ...options,
   });
 

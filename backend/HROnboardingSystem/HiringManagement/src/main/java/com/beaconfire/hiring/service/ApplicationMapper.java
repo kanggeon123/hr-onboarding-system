@@ -3,8 +3,6 @@ package com.beaconfire.hiring.service;
 import com.beaconfire.hiring.dto.ApplicationDetailResponse;
 import com.beaconfire.hiring.dto.ApplicationDocumentResponse;
 import com.beaconfire.hiring.dto.ApplicationSummaryResponse;
-import com.beaconfire.hiring.entity.ApplicationDocument;
-import com.beaconfire.hiring.entity.OnboardingApplication;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;

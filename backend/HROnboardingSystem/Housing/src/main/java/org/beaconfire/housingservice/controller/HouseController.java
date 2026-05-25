@@ -34,7 +34,7 @@ public class HouseController {
 
     @Operation(summary = "Get house detail by ID")
     @GetMapping("/{houseId}")
-    public HouseDetailResponse getHouseDetail(@PathVariable Long houseId) {
+    public HouseDetailResponse getHouseDetail(@PathVariable Integer houseId) {
         return houseService.getHouseDetail(houseId);
     }
 

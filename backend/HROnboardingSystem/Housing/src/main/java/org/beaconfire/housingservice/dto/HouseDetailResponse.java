@@ -11,7 +11,7 @@ import java.util.List;
 @Builder
 public class HouseDetailResponse {
 
-    private Long houseId;
+    private Integer houseId;
 
     private String address;
 

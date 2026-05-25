@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Builder
 public class FacilityReportDetailResponse {
 
-    private Long detailId;
+    private Integer detailId;
 
     private String employeeId;
 

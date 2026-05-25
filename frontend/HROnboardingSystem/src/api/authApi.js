@@ -1,4 +1,4 @@
-const AUTH_BASE_URL = import.meta.env.VITE_AUTH_API_URL || '';
+const AUTH_BASE_URL = import.meta.env.VITE_AUTH_API_URL || 'http://localhost:8081';
 
 async function request(path, options = {}) {
   const response = await fetch(`${AUTH_BASE_URL}${path}`, {

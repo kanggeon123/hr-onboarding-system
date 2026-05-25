@@ -1,13 +1,16 @@
 server:
-  port: 8082
+  port: 10004
 
 spring:
   application:
-    name: hiring-management-service
+    name: HiringManagement
 
-  data:
-    mongodb:
-      uri: mongodb+srv://t3_employee:***REMOVED***@t3mongodb.uatiejk.mongodb.net/t3mongodb?retryWrites=true&w=majority&appName=t3mongodb
+  config:
+    import: optional:configserver:http://localhost:8888
+
+#  data:
+#    mongodb:
+#      uri: mongodb+srv://t3_employee:***REMOVED***@t3mongodb.uatiejk.mongodb.net/t3mongodb?retryWrites=true&w=majority&appName=t3mongodb
 
   mail:
     host: smtp.gmail.com
@@ -32,8 +35,8 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: health,info

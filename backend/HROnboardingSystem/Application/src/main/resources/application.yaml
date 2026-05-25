@@ -1,18 +1,13 @@
 server:
-  port: 8080
+  port: 10001
 spring:
   application:
     name: Application
-  datasource:
-    url: jdbc:mysql://application-service-db.ch6ai0euopi5.us-east-2.rds.amazonaws.com:3306/application?useSSL=false&serverTimezone=UTC&zeroDateTimeBehavior=convertToNull
-    username: admin
-    password: ***REMOVED***
-    driver-class-name: com.mysql.cj.jdbc.Driver
-#  datasource:
-#    url: jdbc:mysql://localhost:3306/t3mysql
-#    username: root
-#    password: ***REMOVED***
-#    driver-class-name: com.mysql.cj.jdbc.Driver
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  config:
+    import: optional:configserver:http://localhost:8888
   jpa:
     hibernate:
       ddl-auto: update
@@ -38,17 +33,23 @@ spring:
 rabbitmq:
   queue: email_queue
 
-aws:
-  s3:
-    region: us-east-1
-    bucket-name: t3-upload
-    access-key: ***REMOVED***
-    secret-key: ***REMOVED***
-eureka:
-  instance:
-    hostname: localhost
-  client:
-    fetch-registry: true
-    register-with-eureka: true
-    service-url:
-      defaultZone: http://localhost:10086/eureka
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+#aws:
+#  s3:
+#    region: us-east-1
+#    bucket-name: t3-upload
+#    access-key: ***REMOVED***
+#    secret-key: ***REMOVED***
+#eureka:
+#  instance:
+#    hostname: localhost
+#  client:
+#    fetch-registry: true
+#    register-with-eureka: true
+#    service-url:
+#      defaultZone: http://localhost:10086/eureka

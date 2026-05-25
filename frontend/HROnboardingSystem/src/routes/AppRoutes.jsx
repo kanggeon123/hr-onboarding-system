@@ -9,6 +9,12 @@ import PersonalInformationPage from '../pages/Employee/PersonalInformationPage/P
 import HrHomePage from '../pages/HR/HomePage/HomePage';
 import HrVisaStatusPage from '../pages/HR/VisaStatusPage/VisaStatusPage';
 import HiringManagementPage from '../pages/HR/HiringManagementPage/HiringManagementPage';
+import OnboardingPage from '../pages/OnboardingPage/OnboardingPage';
+import DocumentPage from '../pages/OnboardingPage/DocumentPage';
+import ApplicationStatusPage from '../pages/OnboardingPage/ApplicationStatusPage';
+import RevisionPage from '../pages/OnboardingPage/RevisionPage';
+
+
 
 const AppRoutes = () => {
   return (
@@ -39,6 +45,11 @@ const AppRoutes = () => {
         <Route path="/hr/visa-status" element={<HrVisaStatusPage />} />
         <Route path="/hr/hiring" element={<HiringManagementPage />} />
       </Route>
+
+      <Route path="/onboarding" element={<OnboardingPage />} />
+      <Route path="/onboarding/documents" element={<DocumentPage />} />
+      <Route path="/application/status/:employeeId" element={<ApplicationStatusPage />} />
+      <Route path="/application/:employeeId/revise" element={<RevisionPage />} />
 
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />

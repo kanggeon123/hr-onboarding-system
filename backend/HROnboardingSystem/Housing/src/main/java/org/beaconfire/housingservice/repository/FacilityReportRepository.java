@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface FacilityReportRepository extends JpaRepository<FacilityReport, Long> {
+public interface FacilityReportRepository extends JpaRepository<FacilityReport, Integer> {
 
-    Page<FacilityReport> findByFacilityHouseIdOrderByCreateDateDesc(Long houseId, Pageable pageable);
+    Page<FacilityReport> findByFacilityHouseIdOrderByCreateDateDesc(Integer houseId, Pageable pageable);
 }

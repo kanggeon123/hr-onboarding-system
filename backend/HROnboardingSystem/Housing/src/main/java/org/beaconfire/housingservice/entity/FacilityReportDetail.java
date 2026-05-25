@@ -17,13 +17,13 @@ public class FacilityReportDetail {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
-    private Long id;
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "FacilityReportID", nullable = false)
     private FacilityReport facilityReport;
 
-    @Column(name = "EmployeeID", nullable = false, length = 100)
+    @Column(name = "EmployeeID", nullable = false, columnDefinition = "CHAR(24)")
     private String employeeId;
 
     @Column(name = "Comment", nullable = false, columnDefinition = "TEXT")

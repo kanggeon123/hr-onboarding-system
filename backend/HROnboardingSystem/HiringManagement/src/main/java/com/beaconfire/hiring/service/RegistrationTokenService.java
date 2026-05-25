@@ -2,7 +2,6 @@ package com.beaconfire.hiring.service;
 
 import com.beaconfire.hiring.config.HiringProperties;
 import com.beaconfire.hiring.dto.GenerateTokenResponse;
-import com.beaconfire.hiring.entity.RegistrationToken;
 import com.beaconfire.hiring.repository.RegistrationTokenRepository;
 import org.springframework.stereotype.Service;
 

@@ -76,10 +76,11 @@ const RegisterPage = () => {
     );
 
     if (registerUser.fulfilled.match(result)) {
-      navigate('/login', {
-        replace: true,
-        state: { message: 'Account created. Please sign in and complete onboarding.' },
-      });
+      // navigate('/login', {
+      //   replace: true,
+      //   state: { message: 'Account created. Please sign in and complete onboarding.' },
+      // });
+      navigate('/onboarding', { replace: true });
     }
   };
 

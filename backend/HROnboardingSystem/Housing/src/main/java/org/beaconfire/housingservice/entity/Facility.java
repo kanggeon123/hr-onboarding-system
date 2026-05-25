@@ -15,7 +15,7 @@ public class Facility {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
-    private Long id;
+    private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "HouseID", nullable = false)
@@ -24,7 +24,7 @@ public class Facility {
     @Column(name = "Type", nullable = false, length = 100)
     private String type;
 
-    @Column(name = "Description", length = 255)
+    @Column(name = "Description", columnDefinition = "TEXT")
     private String description;
 
     @Builder.Default

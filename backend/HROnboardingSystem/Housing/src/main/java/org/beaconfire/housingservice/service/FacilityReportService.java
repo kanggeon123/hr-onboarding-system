@@ -31,7 +31,7 @@ public class FacilityReportService {
 
     @Transactional(readOnly = true)
     public PagedResponse<FacilityReportResponse> getReportsByHouseId(
-            Long houseId,
+            Integer houseId,
             int page,
             int size
     ) {
@@ -60,7 +60,7 @@ public class FacilityReportService {
     }
 
     @Transactional(readOnly = true)
-    public FacilityReportResponse getReportById(Long reportId) {
+    public FacilityReportResponse getReportById(Integer reportId) {
         FacilityReport report = facilityReportRepository.findById(reportId)
                 .orElseThrow(() -> new RuntimeException("Facility report not found with id: " + reportId));
 
@@ -120,7 +120,7 @@ public class FacilityReportService {
     }
 
     @Transactional
-    public FacilityReportDetailResponse addComment(Long reportId, CreateFacilityReportCommentRequest request) {
+    public FacilityReportDetailResponse addComment(Integer reportId, CreateFacilityReportCommentRequest request) {
         FacilityReport report = facilityReportRepository.findById(reportId)
                 .orElseThrow(() -> new RuntimeException("Facility report not found with id: " + reportId));
 
@@ -136,7 +136,7 @@ public class FacilityReportService {
     }
 
     @Transactional
-    public FacilityReportDetailResponse updateComment(Long commentId, UpdateFacilityReportCommentRequest request) {
+    public FacilityReportDetailResponse updateComment(Integer commentId, UpdateFacilityReportCommentRequest request) {
         FacilityReportDetail detail = facilityReportDetailRepository.findById(commentId)
                 .orElseThrow(() -> new RuntimeException("Comment not found with id: " + commentId));
 
@@ -153,7 +153,7 @@ public class FacilityReportService {
 
     @Transactional
     public FacilityReportResponse updateReportStatus(
-            Long reportId,
+            Integer reportId,
             UpdateFacilityReportStatusRequest request
     ) {
 

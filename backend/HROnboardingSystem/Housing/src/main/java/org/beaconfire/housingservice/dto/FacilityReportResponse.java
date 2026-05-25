@@ -12,9 +12,9 @@ import java.util.List;
 @Builder
 public class FacilityReportResponse {
 
-    private Long reportId;
+    private Integer reportId;
 
-    private Long facilityId;
+    private Integer facilityId;
 
     private String facilityType;
 

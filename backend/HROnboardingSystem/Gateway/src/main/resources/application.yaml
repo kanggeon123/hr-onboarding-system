@@ -2,9 +2,99 @@ spring:
   application:
     name: gateway-service
 
-  # for eureka client
   config:
     import: optional:configserver:http://localhost:8888
 
+  cloud:
+    gateway:
+      # Global CORS
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+
+      # Route definitions
+      routes:
+        # Application Service
+        - id: application-service
+          uri: lb://Application
+          predicates:
+            - Path=/api/application/**
+
+        # Visa Status Service (Application module)
+        - id: visa-status-service
+          uri: lb://Application
+          predicates:
+            - Path=/api/visa-status/**
+
+        # Document Service (Application module)
+        - id: document-service
+          uri: lb://Application
+          predicates:
+            - Path=/api/documents/**
+
+        # Digital Document Service (Application module)
+        - id: digital-document-service
+          uri: lb://Application
+          predicates:
+            - Path=/api/digital-documents/**
+
+        # Employee Service - EmployeeOnboardingController (/api/employees/**)
+        - id: employee-onboarding-service
+          uri: lb://Employee
+          predicates:
+            - Path=/api/employees/**
+
+        # Employee Service - EmployeeController (/employees/**)
+        - id: employee-profile-service
+          uri: lb://Employee
+          predicates:
+            - Path=/employees/**
+
+        # Employee Service - HRController (/hr/employees/**)
+        - id: employee-hr-service
+          uri: lb://Employee
+          predicates:
+            - Path=/hr/employees/**
+
+        # Hiring Management Service
+        - id: hiring-management-service
+          uri: lb://HiringManagement
+          predicates:
+            - Path=/api/hr/hiring/**
+
+        # Housing Service - HouseController (/houses/**)
+        - id: housing-house-service
+          uri: lb://housing-service
+          predicates:
+            - Path=/houses/**
+
+        # Housing Service - FacilityController (/facilities/**)
+        - id: housing-facility-service
+          uri: lb://housing-service
+          predicates:
+            - Path=/facilities/**
+
+        # Housing Service - FacilityReportController (/reports/**)
+        - id: housing-report-service
+          uri: lb://housing-service
+          predicates:
+            - Path=/reports/**
+
+        # Housing Service - FacilityReportController (/comments/**)
+        - id: housing-comment-service
+          uri: lb://housing-service
+          predicates:
+            - Path=/comments/**
+
 server:
-  port: 8085
+  port: 10000
+
+# JWT secret
+auth:
+  jwt:
+    secret: ${AUTH_JWT_SECRET}

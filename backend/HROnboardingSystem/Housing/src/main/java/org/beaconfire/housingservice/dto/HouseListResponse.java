@@ -9,7 +9,7 @@ import lombok.*;
 @Builder
 public class HouseListResponse {
 
-    private Long houseId;
+    private Integer houseId;
 
     private String address;
 

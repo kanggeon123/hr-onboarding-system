@@ -13,7 +13,18 @@ spring:
     bus:
       enabled: false
 #      enabled: true
-  # RabbitMQ Configuration
+#    stream:
+#      # Use named group to create a durable, non-exclusive queue (fixes anonymous queue 404 error)
+#      bindings:
+#        springCloudBusInput:
+#          group: ${spring.application.name}
+#      rabbit:
+#        bindings:
+#          springCloudBusInput:
+#            consumer:
+#              declare-exchange: true    # Explicitly declare the springCloudBus topic exchange
+#              exchange-type: topic
+##   RabbitMQ Configuration
 #  rabbitmq:
 #    host: localhost
 #    port: 5672

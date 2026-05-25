@@ -24,7 +24,7 @@ public class FacilityService {
 
     @Transactional
     public FacilityResponse createFacility(
-            Long houseId,
+            Integer houseId,
             CreateFacilityRequest request
     ) {
 
@@ -46,7 +46,7 @@ public class FacilityService {
 
     @Transactional
     public FacilityResponse updateFacility(
-            Long facilityId,
+            Integer facilityId,
             UpdateFacilityRequest request
     ) {
 
@@ -64,7 +64,7 @@ public class FacilityService {
     }
 
     @Transactional
-    public void deleteFacility(Long facilityId) {
+    public void deleteFacility(Integer facilityId) {
 
         Facility facility = facilityRepository.findById(facilityId)
                 .orElseThrow(() ->

@@ -39,7 +39,7 @@ public class HouseService {
     }
 
     @Transactional(readOnly = true)
-    public HouseDetailResponse getHouseDetail(Long houseId) {
+    public HouseDetailResponse getHouseDetail(Integer houseId) {
         House house = houseRepository.findById(houseId)
                 .orElseThrow(() -> new RuntimeException("House not found with id: " + houseId));
 

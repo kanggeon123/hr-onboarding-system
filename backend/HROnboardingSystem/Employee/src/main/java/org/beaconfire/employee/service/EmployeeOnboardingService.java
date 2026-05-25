@@ -21,7 +21,8 @@ public class EmployeeOnboardingService {
     }
 
     public Employee getEmployeeById(String id) {
-        return employeeOnboardingRepository.findById(id)
+        System.out.println("6a143189a496a7367d49d412");
+        return employeeOnboardingRepository.findById("6a143189a496a7367d49d412")
                 .orElseThrow(() -> new EmployeeNotFoundException(id));
     }
 

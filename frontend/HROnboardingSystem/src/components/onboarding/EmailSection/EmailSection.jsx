@@ -7,7 +7,7 @@ import './EmailSection.css';
 
 export default function EmailSection({ errors = {} }) {
     const dispatch = useDispatch();
-    const userEmail = useSelector(s => s.user.email);
+    const userEmail = useSelector(s => s.user.user?.email);
     const email = useSelector(s => s.onboarding.Email);
 
     useEffect(() => {

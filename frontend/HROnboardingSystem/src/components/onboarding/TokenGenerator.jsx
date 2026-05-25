@@ -1,7 +1,7 @@
 import React from "react";
 
 import { useState } from 'react';
-import { hiringApi } from '../services/hiringApi.js';
+import { hiringApi } from '../../services/hiringApi';
 
 export default function TokenGenerator() {
   const [email, setEmail] = useState('');

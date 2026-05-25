@@ -1,14 +1,17 @@
 server:
-  port: 8083
+  port: 10005
 
 spring:
   application:
     name: housing-service
 
-  datasource:
-    url: "jdbc:mysql://housing-service-db.ch6ai0euopi5.us-east-2.rds.amazonaws.com:3306/housing_service_db"
-    username: "housingAdmin"
-    password: "***REMOVED***"
+  config:
+    import: optional:configserver:http://localhost:8888
+
+#  datasource:
+#    url: "jdbc:mysql://housing-service-db.ch6ai0euopi5.us-east-2.rds.amazonaws.com:3306/housing_service_db"
+#    username: "housingAdmin"
+#    password: "***REMOVED***"
 
   jpa:
     hibernate:
@@ -20,10 +23,14 @@ spring:
       hibernate:
         format_sql: true
 
-eureka:
-  client:
-    enabled: false
+#eureka:
+#  client:
+#    enabled: false
 
 logging:
   level:
     org.hibernate.SQL: DEBUG
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
