@@ -8,15 +8,17 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.Date;
 import java.util.List;
 
+
 @Data
+// Keep UserID be UserID, not userId-> for mongoDB document
 @Document(collection = "Employee")
-// Keep field names as-is (PascalCase) to match the MongoDB collection schema
 @JsonAutoDetect(
         fieldVisibility = JsonAutoDetect.Visibility.ANY,
         getterVisibility = JsonAutoDetect.Visibility.NONE,
         setterVisibility = JsonAutoDetect.Visibility.NONE,
         isGetterVisibility = JsonAutoDetect.Visibility.NONE
 )
+
 public class Employee {
     @Id
     private String ID;
@@ -24,7 +26,7 @@ public class Employee {
     private String FirstName;
     private String LastName;
     private String MiddleName;
-    private String PreferedName;
+    private String PreferredName;
     private String Email;
     private String CellPhone;
     private String AlternatePhone;

@@ -10,8 +10,8 @@ export default function DocumentCard({ doc, onUpload, onPreview, isUploaded }) {
             <div className="doc-card__header">
                 <div className="doc-card__title-row">
                     <h3 className="doc-card__title">{doc.Title}</h3>
-                    <span className={`doc-card__badge ${doc.isRequired === 1 ? 'doc-card__badge--required' : 'doc-card__badge--optional'}`}>
-                        {doc.isRequired === 1 ? 'Required' : 'Optional'}
+                    <span className={`doc-card__badge ${!!doc.isRequired ? 'doc-card__badge--required' : 'doc-card__badge--optional'}`}>
+                        {!!doc.isRequired ? 'Required' : 'Optional'}
                     </span>
                 </div>
                 {doc.Description && <p className="doc-card__desc">{doc.Description}</p>}

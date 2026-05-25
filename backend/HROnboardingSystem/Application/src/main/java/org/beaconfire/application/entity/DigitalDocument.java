@@ -18,7 +18,7 @@ public class DigitalDocument {
     private String type;
 
     @Column(name = "isRequired", nullable = false)
-    private Integer isRequired;
+    private Boolean isRequired;
 
     @Column(name = "Path", length = 500, nullable = false)
     private String path;

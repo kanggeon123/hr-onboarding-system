@@ -18,6 +18,8 @@ import CreateHousePage from '../pages/Housing/CreateHousePage';
 import HRHouseDetailPage from '../pages/Housing/HRHouseDetailPage';
 import EmployeeHousingPage from '../pages/Housing/EmployeeHousingPage';
 
+import EmployeeProfiles from '../pages/HR/EmployeeProfiles/EmployeeProfiles'
+import EmployeePersonalInformation from '../pages/PersonalInformation/EmployeePersonalInformation'
 
 
 const AppRoutes = () => {
@@ -52,7 +54,10 @@ const AppRoutes = () => {
         <Route path="/hr/housing" element={<HRHousingListPage />} />
         <Route path="/hr/housing/create" element={<CreateHousePage />} />
         <Route path="/hr/housing/:houseId" element={<HRHouseDetailPage />} />
+        <Route path="/hr/employees" element={<EmployeeProfiles />} />
       </Route>
+
+      <Route path="/employee/personal-information/:employeeId" element={<EmployeePersonalInformation />} />
 
       <Route path="/onboarding" element={<OnboardingPage />} />
       <Route path="/onboarding/documents" element={<DocumentPage />} />

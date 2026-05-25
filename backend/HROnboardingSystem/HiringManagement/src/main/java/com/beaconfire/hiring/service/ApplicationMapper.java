@@ -70,7 +70,7 @@ public class ApplicationMapper {
                 emp.getFirstName(),
                 emp.getLastName(),
                 emp.getMiddleName(),
-                emp.getPreferedName(),
+                emp.getPreferredName(),
                 emp.getEmail(),
                 emp.getCellPhone(),
                 emp.getAlternatePhone(),

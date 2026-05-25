@@ -3,7 +3,7 @@
 # It is loaded before the main application.yml or application.yaml.
 spring:
   profiles:
-    active: dev # common-dev.yml(or yml)
+    active: test # common-dev.yml(or yml)
 # This profile needs to match the server's profile
   cloud:
     config:

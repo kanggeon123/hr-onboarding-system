@@ -11,7 +11,7 @@ CREATE TABLE User (
     Password             VARCHAR(255)  NOT NULL,
     CreateDate           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     LastModificationDate DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    ActiveFlag           BOOLEAN       NOT NULL DEFAULT TRUE
+    ActiveFlag           TINYINT(1)    NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE Role (
@@ -26,7 +26,7 @@ CREATE TABLE UserRole (
     ID                   INT AUTO_INCREMENT PRIMARY KEY,
     UserID               INT           NOT NULL,
     RoleID               INT           NOT NULL,
-    ActiveFlag           BOOLEAN       NOT NULL DEFAULT TRUE,
+    ActiveFlag           TINYINT(1)    NOT NULL DEFAULT TRUE,
     CreateDate           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     LastModificationDate DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_userrole_user FOREIGN KEY (UserID) REFERENCES User(ID),
@@ -59,7 +59,7 @@ CREATE TABLE ApplicationWorkFlow (
 CREATE TABLE DigitalDocument (
     ID          INT AUTO_INCREMENT PRIMARY KEY,
     Type        VARCHAR(100)  NOT NULL,
-    isRequired  BOOLEAN       NOT NULL DEFAULT 0,
+    isRequired  TINYINT(1)    NOT NULL DEFAULT 0,
     Path        VARCHAR(500)  NOT NULL,
     Description TEXT,
     Title       VARCHAR(255)  NOT NULL

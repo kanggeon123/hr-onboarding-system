@@ -19,7 +19,7 @@ import lombok.Data;
 )
 public class DigitalDocumentResult {
     private String Type;
-    private Integer isRequired;
+    private Boolean isRequired;
     private String Path;
     private String Description;
     private String Title;

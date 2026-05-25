@@ -7,8 +7,8 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface UserRoleRepository extends JpaRepository<UserRole, Long> {
+public interface UserRoleRepository extends JpaRepository<UserRole, Integer> {
 
     @Query("SELECT ur FROM UserRole ur JOIN FETCH ur.role WHERE ur.user.id = :userId AND ur.activeFlag = true")
-    List<UserRole> findActiveRolesByUserId(@Param("userId") Long userId);
+    List<UserRole> findActiveRolesByUserId(@Param("userId") Integer userId);
 }

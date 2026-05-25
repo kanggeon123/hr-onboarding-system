@@ -37,8 +37,12 @@ public class FacilityReportDetail {
 
     @PrePersist
     public void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
         if (this.createDate == null) {
-            this.createDate = LocalDateTime.now();
+            this.createDate = now;
+        }
+        if (this.lastModificationDate == null) {
+            this.lastModificationDate = now;
         }
     }
 

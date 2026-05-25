@@ -12,7 +12,7 @@ public interface EmployeeOnboardingRepository extends MongoRepository<Employee, 
 
     Optional<Employee> findByUserID(String userId);
 
-    List<Employee> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrPreferedNameContainingIgnoreCase(
+    List<Employee> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrPreferredNameContainingIgnoreCase(
             String firstName, String lastName, String preferredName
     );
 }

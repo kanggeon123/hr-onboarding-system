@@ -35,7 +35,7 @@ public class EmployeeHousingController {
                 employee.getID(),
                 employee.getHouseID(),
                 employee.getFirstName(),
-                employee.getPreferedName(),
+                employee.getPreferredName(),
                 employee.getCellPhone()
         );
     }

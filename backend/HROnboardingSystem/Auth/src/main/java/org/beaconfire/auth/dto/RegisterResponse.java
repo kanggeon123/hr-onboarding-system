@@ -7,7 +7,7 @@ import lombok.Getter;
 @Builder
 public class RegisterResponse {
 
-    private Long userId;
+    private Integer userId;
     private String username;
     private String email;
     private String message;

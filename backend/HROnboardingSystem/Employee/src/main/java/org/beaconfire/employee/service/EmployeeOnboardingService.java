@@ -33,7 +33,7 @@ public class EmployeeOnboardingService {
         if (patch.getFirstName() != null) existing.setFirstName(patch.getFirstName());
         if (patch.getLastName() != null) existing.setLastName(patch.getLastName());
         if (patch.getMiddleName() != null) existing.setMiddleName(patch.getMiddleName());
-        if (patch.getPreferedName() != null) existing.setPreferedName(patch.getPreferedName());
+        if (patch.getPreferredName() != null) existing.setPreferredName(patch.getPreferredName());
         if (patch.getEmail() != null) existing.setEmail(patch.getEmail());
         if (patch.getCellPhone() != null) existing.setCellPhone(patch.getCellPhone());
         if (patch.getAlternatePhone() != null) existing.setAlternatePhone(patch.getAlternatePhone());

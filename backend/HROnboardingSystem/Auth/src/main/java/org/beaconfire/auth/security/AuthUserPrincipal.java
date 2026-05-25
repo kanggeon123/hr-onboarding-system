@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 @Getter
 public class AuthUserPrincipal implements UserDetails {
 
-    private final Long userId;
+    private final Integer userId;
     private final String username;
     private final String email;
     private final String password;

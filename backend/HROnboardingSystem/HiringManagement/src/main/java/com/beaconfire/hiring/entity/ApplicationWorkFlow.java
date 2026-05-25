@@ -1,12 +1,10 @@
 package com.beaconfire.hiring.entity;
 
 import jakarta.persistence.*;
-import jakarta.persistence.Table;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-// import javax.persistence.*;
 import java.time.LocalDateTime;
 
 @Data

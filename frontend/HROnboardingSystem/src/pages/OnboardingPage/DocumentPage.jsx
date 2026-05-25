@@ -37,7 +37,7 @@ export default function DocumentPage() {
     }
 
     // whether submit
-    const requiredDocs = documents.filter(d => d.isRequired === 1);
+    const requiredDocs = documents.filter(d => d.isRequired === true);
     const allRequiredUploaded = requiredDocs.length > 0 &&
         requiredDocs.every(d => uploadedTitles.has(d.Title));
 

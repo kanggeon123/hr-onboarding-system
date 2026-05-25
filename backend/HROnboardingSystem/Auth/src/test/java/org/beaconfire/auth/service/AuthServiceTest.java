@@ -59,7 +59,7 @@ class AuthServiceTest {
         request.setPassword("password");
 
         AuthUserPrincipal principal = new AuthUserPrincipal(
-                User.builder().id(1L).username("hr_admin").email("hr@test.com").password("x").activeFlag(true).build(),
+                User.builder().id(1).username("hr_admin").email("hr@test.com").password("x").activeFlag(true).build(),
                 Collections.singletonList("HR")
         );
 

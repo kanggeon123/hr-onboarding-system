@@ -9,7 +9,7 @@ import java.util.List;
 @Builder
 public class UserProfileResponse {
 
-    private Long userId;
+    private Integer userId;
     private String username;
     private String email;
     private List<String> roles;

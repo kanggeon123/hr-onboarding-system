@@ -43,7 +43,7 @@ class RegistrationTokenServiceTest {
 
         AuthUserPrincipal hrPrincipal = new AuthUserPrincipal(
                 org.beaconfire.auth.entity.User.builder()
-                        .id(1L)
+                        .id(1)
                         .username("hr_admin")
                         .email("hr@test.com")
                         .password("x")
@@ -83,7 +83,7 @@ class RegistrationTokenServiceTest {
                 .token("abc")
                 .email("hire@test.com")
                 .expirationDate(LocalDateTime.now().plusHours(1))
-                .createBy(1L)
+                .createBy(1)
                 .build();
 
         when(registrationTokenRepository.findByToken("abc")).thenReturn(Optional.of(token));
@@ -101,7 +101,7 @@ class RegistrationTokenServiceTest {
                 .token("abc")
                 .email("hire@test.com")
                 .expirationDate(LocalDateTime.now().minusHours(1))
-                .createBy(1L)
+                .createBy(1)
                 .build();
 
         when(registrationTokenRepository.findByToken("abc")).thenReturn(Optional.of(token));

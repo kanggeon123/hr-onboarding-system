@@ -29,7 +29,7 @@ public class RegistrationToken {
     private LocalDateTime expirationDate;
 
     @Column(name = "CreateBy", nullable = false)
-    private Long createBy;
+    private Integer createBy;
 
     // @Column(name = "CreateDate", nullable = false)
     // private LocalDateTime createDate;

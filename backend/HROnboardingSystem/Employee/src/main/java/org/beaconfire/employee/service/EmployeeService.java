@@ -47,7 +47,7 @@ public class EmployeeService {
         if (request.getFirstName() != null)               emp.setFirstName(request.getFirstName());
         if (request.getLastName() != null)                emp.setLastName(request.getLastName());
         if (request.getMiddleName() != null)              emp.setMiddleName(request.getMiddleName());
-        if (request.getPreferredName() != null)           emp.setPreferedName(request.getPreferredName());
+        if (request.getPreferredName() != null)           emp.setPreferredName(request.getPreferredName());
         if (request.getEmail() != null)                   emp.setEmail(request.getEmail());
         if (request.getCellPhone() != null)               emp.setCellPhone(request.getCellPhone());
         if (request.getAlternatePhone() != null)          emp.setAlternatePhone(request.getAlternatePhone());
@@ -77,7 +77,7 @@ public class EmployeeService {
 
     public List<EmployeeSummaryResponse> searchEmployees(String keyword) {
         return employeeRepository
-                .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrPreferedNameContainingIgnoreCase(
+                .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrPreferredNameContainingIgnoreCase(
                         keyword, keyword, keyword)
                 .stream()
                 .map(this::mapToSummary)
@@ -107,7 +107,7 @@ public class EmployeeService {
                 emp.getFirstName(),
                 emp.getLastName(),
                 emp.getMiddleName(),
-                emp.getPreferedName(),
+                emp.getPreferredName(),
                 emp.getEmail(),
                 emp.getCellPhone(),
                 emp.getAlternatePhone(),
@@ -131,7 +131,7 @@ public class EmployeeService {
                 emp.getID(),
                 emp.getUserID(),
                 buildLegalFullName(emp),
-                emp.getPreferedName(),
+                emp.getPreferredName(),
                 getLastFourDigits(emp.getSSN()),
                 emp.getStartDate(),
                 getActiveVisaType(emp.getVisaStatus())

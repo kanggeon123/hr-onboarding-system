@@ -33,8 +33,6 @@ public class RegistrationTokenService {
         String tokenValue = UUID.randomUUID().toString();
         LocalDateTime expiresAt = LocalDateTime.now().plusHours(properties.getRegistrationTokenHours());
 
-        System.out.println(tokenValue);
-
         RegistrationToken token = RegistrationToken.builder()
                 .token(tokenValue)
                 .email(email)
