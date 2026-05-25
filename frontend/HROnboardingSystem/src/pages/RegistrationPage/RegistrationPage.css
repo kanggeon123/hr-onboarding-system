@@ -1,0 +1,101 @@
+.reg-container {
+    max-width: 480px;
+    margin: 80px auto;
+    padding: 2rem;
+    background: var(--bg-color, #ffffff);
+    border-radius: 12px;
+    box-shadow: var(--shadow, 0 4px 24px rgba(0, 0, 0, 0.08));
+}
+
+.reg-title {
+    margin: 0 0 1.5rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #aa3bff;
+    text-align: center;
+}
+
+/* ── Loading ─────────────────────────────────────────────── */
+.reg-loading {
+    text-align: center;
+    color: var(--text-muted, #888);
+    font-size: 1rem;
+    padding: 2rem 0;
+}
+
+/* ── Invalid token ───────────────────────────────────────── */
+.reg-invalid {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem 1.25rem;
+    background: #fff2f2;
+    border: 1px solid #ffcdd2;
+    border-radius: 8px;
+    color: #c62828;
+    font-size: 0.95rem;
+}
+
+.reg-invalid-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+/* ── Success ─────────────────────────────────────────────── */
+.reg-success {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem 1.25rem;
+    background: #f0fff4;
+    border: 1px solid #c3e6cb;
+    border-radius: 8px;
+    color: #2e7d32;
+    font-size: 0.95rem;
+}
+
+.reg-success-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+/* ── Form ────────────────────────────────────────────────── */
+.reg-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.reg-api-error {
+    margin: 0.25rem 0 0;
+    padding: 0.75rem 1rem;
+    background: #fff2f2;
+    border: 1px solid #ffcdd2;
+    border-radius: 6px;
+    color: #c62828;
+    font-size: 0.875rem;
+}
+
+/* ── Submit button ───────────────────────────────────────── */
+.reg-submit-btn {
+    margin-top: 1rem;
+    width: 100%;
+    padding: 0.75rem;
+    background: #aa3bff;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.reg-submit-btn:hover:not(:disabled) {
+    background: #9b2ef0;
+}
+
+.reg-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

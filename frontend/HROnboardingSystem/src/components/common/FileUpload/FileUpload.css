@@ -1,0 +1,46 @@
+.file-upload {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.file-upload__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.file-upload__btn {
+    padding: 7px 16px;
+    background: #6366f1;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.file-upload__btn:hover:not(:disabled) {
+    background: #4f46e5;
+}
+
+.file-upload__btn:disabled {
+    background: #a5b4fc;
+    cursor: not-allowed;
+}
+
+.file-upload__ok {
+    font-size: 13px;
+    color: #16a34a;
+    font-weight: 500;
+}
+
+.file-upload__input {
+    display: none;
+}
+
+.file-upload__error {
+    font-size: 12px;
+    color: #ef4444;
+}

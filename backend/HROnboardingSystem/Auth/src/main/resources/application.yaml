@@ -24,6 +24,17 @@ spring:
         format_sql: true
     open-in-view: false
 
+  datasource:
+    url: jdbc:mysql://localhost:3306/t3mysql
+    username: root
+    password: ***REMOVED***
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+
 server:
   port: 8081
 
