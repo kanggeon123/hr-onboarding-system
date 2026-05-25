@@ -10,6 +10,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/hr/employees")
 public class HRController {
+
     private final EmployeeService employeeService;
 
     public HRController(EmployeeService employeeService) {
@@ -27,7 +28,7 @@ public class HRController {
     }
 
     @GetMapping("/{id}")
-    public EmployeeProfileResponse getEmployeeDetail(@PathVariable Long id) {
-        return employeeService.getEmployeeId(id);
+    public EmployeeProfileResponse getEmployeeDetail(@PathVariable String id) {
+        return employeeService.getEmployeeProfile(id);
     }
 }

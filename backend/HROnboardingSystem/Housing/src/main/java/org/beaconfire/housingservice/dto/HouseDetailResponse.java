@@ -24,4 +24,6 @@ public class HouseDetailResponse {
     private String landlordEmail;
 
     private List<FacilityResponse> facilities;
+
+    private String userId;
 }

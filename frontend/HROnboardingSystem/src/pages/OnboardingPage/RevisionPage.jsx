@@ -26,6 +26,7 @@ export default function RevisionPage() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const onboarding = useSelector(s => s.onboarding);
+    const userId = useSelector(s => s.user.user?.userId);
 
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
@@ -70,7 +71,7 @@ export default function RevisionPage() {
         setSubmitting(true);
         setSubmitError('');
         try {
-            const payload = buildSubmitPayload(onboarding);
+            const payload = { ...buildSubmitPayload(onboarding), UserID: userId };
             await reviseApplication(employeeId, payload);
             navigate(`/application/status/${employeeId}`);
         } catch (err) {

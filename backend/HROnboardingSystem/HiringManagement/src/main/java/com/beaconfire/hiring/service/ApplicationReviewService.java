@@ -1,127 +1,218 @@
 package com.beaconfire.hiring.service;
 
+import com.beaconfire.hiring.config.HiringProperties;
+import com.beaconfire.hiring.document.Employee;
+import com.beaconfire.hiring.document.PersonalDocumentDoc;
 import com.beaconfire.hiring.dto.ApplicationDetailResponse;
 import com.beaconfire.hiring.dto.ApplicationSummaryResponse;
 import com.beaconfire.hiring.dto.DecisionResponse;
+import com.beaconfire.hiring.entity.ApplicationWorkFlow;
 import com.beaconfire.hiring.enums.ApplicationStatus;
 import com.beaconfire.hiring.exception.ResourceNotFoundException;
-import com.beaconfire.hiring.repository.OnboardingApplicationRepository;
+import com.beaconfire.hiring.repository.ApplicationWorkFlowRepository;
+import com.beaconfire.hiring.repository.EmployeeRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
+import java.util.stream.Collectors;
 
+/**
+ * Business logic for HR's onboarding-application review workflow:
+ * <ul>
+ *   <li>List all PENDING applications</li>
+ *   <li>View full application detail (form + documents)</li>
+ *   <li>Add HR comments to the entire application or to individual documents</li>
+ *   <li>Approve or reject an application (with email notification)</li>
+ * </ul>
+ */
+@Slf4j
 @Service
 public class ApplicationReviewService {
-    private final OnboardingApplicationRepository applicationRepository;
-    private final ApplicationMapper mapper;
-    private final EmailService emailService;
 
-    public ApplicationReviewService(OnboardingApplicationRepository applicationRepository,
+    private static final String STATUS_PENDING  = ApplicationStatus.PENDING.name();
+    private static final String STATUS_APPROVED = ApplicationStatus.APPROVED.name();
+    private static final String STATUS_REJECTED = ApplicationStatus.REJECTED.name();
+
+    private final ApplicationWorkFlowRepository workFlowRepo;
+    private final EmployeeRepository            employeeRepo;
+    private final ApplicationMapper             mapper;
+    private final EmailService                  emailService;
+    private final HiringProperties              properties;
+
+    public ApplicationReviewService(ApplicationWorkFlowRepository workFlowRepo,
+                                    EmployeeRepository employeeRepo,
                                     ApplicationMapper mapper,
-                                    EmailService emailService) {
-        this.applicationRepository = applicationRepository;
-        this.mapper = mapper;
+                                    EmailService emailService,
+                                    HiringProperties properties) {
+        this.workFlowRepo = workFlowRepo;
+        this.employeeRepo = employeeRepo;
+        this.mapper       = mapper;
         this.emailService = emailService;
+        this.properties   = properties;
     }
 
+    // -----------------------------------------------------------------------
+    // List – HR landing page: all PENDING applications
+    // -----------------------------------------------------------------------
+
+    /**
+     * Returns a summary list of every PENDING onboarding application.
+     * This is the data shown on the HR landing page.
+     */
     public List<ApplicationSummaryResponse> getOngoingApplications() {
-        return applicationRepository.findAll().stream()
-                .filter(app -> app.getEffectiveStatus() != ApplicationStatus.APPROVED)
-                .sorted(Comparator.comparing(OnboardingApplication::getEffectiveLastModificationDate).reversed())
-                .map(mapper::toSummary)
-                .toList();
+        return workFlowRepo.findByStatus(STATUS_PENDING).stream()
+                .map(app -> {
+                    Employee emp = findEmployee(app.getEmployeeID());
+                    return mapper.toSummary(app, emp);
+                })
+                .collect(Collectors.toList());
     }
 
+    // -----------------------------------------------------------------------
+    // Detail – single application view
+    // -----------------------------------------------------------------------
+
+    /**
+     * Returns the full onboarding application detail for HR review.
+     * All fields are read-only from the employee's perspective.
+     */
     public ApplicationDetailResponse getApplication(String id) {
-        return mapper.toDetail(findApplication(id));
+        ApplicationWorkFlow app = findWorkFlow(id);
+        Employee emp = findEmployee(app.getEmployeeID());
+        return mapper.toDetail(app, emp);
     }
 
+    // -----------------------------------------------------------------------
+    // Comments
+    // -----------------------------------------------------------------------
+
+    /**
+     * HR adds or replaces a comment on the entire application.
+     * The comment is stored on the ApplicationWorkFlow record in MySQL.
+     */
+    @Transactional
     public ApplicationDetailResponse addApplicationComment(String id, String comment) {
-        OnboardingApplication app = findApplication(id);
-        app.setHrComment(comment);
-        touch(app);
-        return mapper.toDetail(applicationRepository.save(app));
+        ApplicationWorkFlow app = findWorkFlow(id);
+        app.setComment(comment);
+        workFlowRepo.save(app);
+
+        Employee emp = findEmployee(app.getEmployeeID());
+        return mapper.toDetail(app, emp);
     }
 
-    public ApplicationDetailResponse addDocumentComment(String applicationId, String documentId, String comment) {
-        OnboardingApplication app = findApplication(applicationId);
-        ApplicationDocument document = app.getDocuments().stream()
-                .filter(doc -> documentId.equals(doc.getId()))
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + documentId));
-        document.setHrComment(comment);
-        touch(app);
-        return mapper.toDetail(applicationRepository.save(app));
+    /**
+     * HR adds or replaces a comment on a specific uploaded document.
+     * The comment is stored in {@code PersonalDocumentDoc.Comment} inside the
+     * Employee document in MongoDB.
+     *
+     * @param applicationId  ApplicationWorkFlow ID
+     * @param documentId     PersonalDocumentDoc.ID (MongoDB sub-document ID)
+     * @param comment        HR comment text
+     */
+    @Transactional
+    public ApplicationDetailResponse addDocumentComment(String applicationId,
+                                                        String documentId,
+                                                        String comment) {
+        ApplicationWorkFlow app = findWorkFlow(applicationId);
+        Employee emp = findEmployee(app.getEmployeeID());
+
+        // Find the target document and update its comment
+        PersonalDocumentDoc targetDoc = Optional_getOrThrow(emp, documentId);
+        targetDoc.setComment(comment);
+        employeeRepo.save(emp);
+
+        return mapper.toDetail(app, emp);
     }
 
+    // -----------------------------------------------------------------------
+    // Approve / Reject
+    // -----------------------------------------------------------------------
+
+    /**
+     * Approves a PENDING application and notifies the employee via email.
+     */
+    @Transactional
     public DecisionResponse approve(String id) {
-        OnboardingApplication app = findApplication(id);
-        ensureDecisionAllowed(app);
-        app.setStatus(ApplicationStatus.APPROVED);
-        touch(app);
-        applicationRepository.save(app);
-        emailService.sendApplicationDecisionEmail(app.getEmail(), "APPROVED", "Your onboarding application has been approved.");
-        return new DecisionResponse(app.getId(), app.getEffectiveStatus(), "Application approved and marked Completed");
+        ApplicationWorkFlow app = requirePending(id);
+        app.setStatus(STATUS_APPROVED);
+        workFlowRepo.save(app);
+
+        String email = findEmployee(app.getEmployeeID()).getEmail();
+        emailService.sendApprovalEmail(email);
+        log.info("Application {} APPROVED; notification sent to {}", id, email);
+
+        return new DecisionResponse(id, ApplicationStatus.APPROVED,
+                "Application approved successfully.");
     }
 
+    /**
+     * Rejects a PENDING application with a mandatory HR comment and notifies
+     * the employee via email.
+     */
+    @Transactional
     public DecisionResponse reject(String id, String comment) {
-        OnboardingApplication app = findApplication(id);
-        ensureDecisionAllowed(app);
-        app.setStatus(ApplicationStatus.REJECTED);
-        app.setHrComment(comment);
-        touch(app);
-        applicationRepository.save(app);
-        emailService.sendApplicationDecisionEmail(app.getEmail(), "REJECTED", comment);
-        return new DecisionResponse(app.getId(), app.getEffectiveStatus(), "Application rejected and employee notified");
+        ApplicationWorkFlow app = requirePending(id);
+        app.setStatus(STATUS_REJECTED);
+        app.setComment(comment);
+        workFlowRepo.save(app);
+
+        Employee emp = findEmployee(app.getEmployeeID());
+        String revisionUrl = properties.getFrontendBaseUrl()
+                + "/application/" + emp.getID() + "/revise";
+        emailService.sendRejectionEmail(emp.getEmail(), comment, revisionUrl);
+        log.info("Application {} REJECTED; notification sent to {}", id, emp.getEmail());
+
+        return new DecisionResponse(id, ApplicationStatus.REJECTED,
+                "Application rejected. Reason: " + comment);
     }
 
-    private OnboardingApplication findApplication(String id) {
-        OnboardingApplication app = applicationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Application not found: " + id));
-        normalizeForHiringReview(app);
+    // -----------------------------------------------------------------------
+    // Private helpers
+    // -----------------------------------------------------------------------
+
+    private ApplicationWorkFlow findWorkFlow(String id) {
+        int workFlowId;
+        try {
+            workFlowId = Integer.parseInt(id);
+        } catch (NumberFormatException e) {
+            throw new ResourceNotFoundException("ApplicationWorkFlow", id);
+        }
+        return workFlowRepo.findById(workFlowId)
+                .orElseThrow(() -> new ResourceNotFoundException("ApplicationWorkFlow", id));
+    }
+
+    private Employee findEmployee(String employeeID) {
+        return employeeRepo.findById(employeeID)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found for ID: " + employeeID));
+    }
+
+    /**
+     * Ensures the workflow is still PENDING before approving or rejecting.
+     * Throws {@link IllegalStateException} if it has already been decided.
+     */
+    private ApplicationWorkFlow requirePending(String id) {
+        ApplicationWorkFlow app = findWorkFlow(id);
+        if (!STATUS_PENDING.equals(app.getStatus())) {
+            throw new IllegalStateException(
+                    "Application " + id + " is not PENDING (current status: " + app.getStatus() + ")");
+        }
         return app;
     }
 
-    private void normalizeForHiringReview(OnboardingApplication app) {
-        LocalDateTime now = LocalDateTime.now();
-        if (app.getCreatedAt() == null) {
-            app.setCreatedAt(now);
+    /**
+     * Locates a {@link PersonalDocumentDoc} inside an Employee's document list
+     * by its ID, throwing {@link ResourceNotFoundException} if absent.
+     */
+    private PersonalDocumentDoc Optional_getOrThrow(Employee emp, String documentId) {
+        if (emp.getPersonalDocument() == null) {
+            throw new ResourceNotFoundException("Document not found: " + documentId);
         }
-        if (app.getLastModificationDate() == null) {
-            app.setLastModificationDate(app.getCreatedAt());
-        }
-        if (app.getStatus() == null) {
-            app.setStatus(ApplicationStatus.OPEN);
-        }
-        if (app.getApplicationType() == null) {
-            app.setApplicationType(com.beaconfire.hiring.enums.ApplicationType.ONBOARDING);
-        }
-        if (app.getDocuments() != null) {
-            app.getDocuments().forEach(doc -> {
-                if (doc.getId() == null || doc.getId().isBlank()) {
-                    doc.setId(UUID.randomUUID().toString());
-                }
-                if (doc.getCreatedAt() == null) {
-                    doc.setCreatedAt(app.getCreatedAt());
-                }
-                if (doc.getRequired() == null) {
-                    doc.setRequired(false);
-                }
-            });
-        }
-    }
-
-    private void touch(OnboardingApplication app) {
-        normalizeForHiringReview(app);
-        app.setLastModificationDate(LocalDateTime.now());
-    }
-
-    private void ensureDecisionAllowed(OnboardingApplication app) {
-        if (app.getEffectiveStatus() == ApplicationStatus.APPROVED) {
-            throw new IllegalStateException("Completed applications cannot be changed");
-        }
+        return emp.getPersonalDocument().stream()
+                .filter(doc -> documentId.equals(doc.getID()))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + documentId));
     }
 }

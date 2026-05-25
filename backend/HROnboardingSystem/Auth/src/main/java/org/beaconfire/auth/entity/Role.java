@@ -19,10 +19,10 @@ public class Role {
     @Column(name = "ID")
     private Long id;
 
-    @Column(name = "RoleName", nullable = false, unique = true, length = 50)
+    @Column(name = "RoleName", nullable = false, unique = true, length = 100)
     private String roleName;
 
-    @Column(name = "RoleDescription", length = 255)
+    @Column(name = "RoleDescription", columnDefinition = "TEXT")
     private String roleDescription;
 
     @Column(name = "CreateDate", nullable = false)

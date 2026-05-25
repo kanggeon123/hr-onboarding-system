@@ -13,6 +13,7 @@ export default function DocumentPage() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const onboarding = useSelector(s => s.onboarding);
+    const userId = useSelector(s => s.user.user?.userId);
 
     const [documents, setDocuments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -44,7 +45,7 @@ export default function DocumentPage() {
         setSubmitting(true);
         setSubmitError('');
         try {
-            const payload = buildSubmitPayload(onboarding);
+            const payload = { ...buildSubmitPayload(onboarding), UserID: userId };
             const result = await submitApplication(payload);
             const empId = result.data.EmployeeID;
             dispatch(setUser({ employeeId: empId }));

@@ -1,36 +1,37 @@
 package org.beaconfire.employee.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.Data;
+import org.beaconfire.employee.document.AddressDoc;
+import org.beaconfire.employee.document.ContactDoc;
+import org.beaconfire.employee.document.VisaStatusDoc;
 
-import java.time.LocalDate;
+import java.util.Date;
+import java.util.List;
 
-@Getter
-@Setter
+@Data
 public class UpdateEmployeeProfileRequest {
-    private Long id;
-    private Long userId;
 
     private String firstName;
     private String lastName;
     private String middleName;
     private String preferredName;
 
-    private String avatarUrl;
+    private String email;
+    private String cellPhone;
+    private String alternatePhone;
 
-    private LocalDate dateOfBirth;
     private String gender;
 
-    private String personalEmail;
-    private String workEmail;
+    private Date dateOfBirth;
+    private Date startDate;
+    private Date endDate;
 
-    private String cellPhone;
-    private String workPhone;
+    private String driverLicense;
+    private Date   driverLicenseExpiration;
 
-    private String workAuthorization;
-    private LocalDate workAuthorizationStartDate;
-    private LocalDate workAuthorizationEndDate;
+    private String houseId;
 
-    private LocalDate employmentStartDate;
-    private LocalDate employmentEndDate;
+    private List<ContactDoc>    contacts;
+    private List<AddressDoc>    addresses;
+    private List<VisaStatusDoc> visaStatuses;
 }

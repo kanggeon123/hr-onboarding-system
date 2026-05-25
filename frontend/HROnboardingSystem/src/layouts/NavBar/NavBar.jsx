@@ -30,12 +30,14 @@ const NavBar = () => {
             <NavLink to="/hr/home">Home</NavLink>
             <NavLink to="/hr/visa-status">Visa Status</NavLink>
             <NavLink to="/hr/hiring">Hiring Management</NavLink>
+            <NavLink to="/hr/housing">Housing</NavLink>
           </>
         ) : (
           <>
             <NavLink to="/employee/home">Home</NavLink>
             <NavLink to="/employee/personal-information">Personal Information</NavLink>
             <NavLink to="/employee/visa-status">Visa Status</NavLink>
+            <NavLink to="/housing">Housing</NavLink>
           </>
         )}
       </div>

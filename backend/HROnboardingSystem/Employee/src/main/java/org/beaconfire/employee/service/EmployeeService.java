@@ -1,168 +1,176 @@
 package org.beaconfire.employee.service;
 
+import org.beaconfire.employee.document.Employee;
+import org.beaconfire.employee.document.PersonalDocumentDoc;
+import org.beaconfire.employee.document.VisaStatusDoc;
 import org.beaconfire.employee.dto.EmployeeDocumentResponse;
 import org.beaconfire.employee.dto.EmployeeProfileResponse;
 import org.beaconfire.employee.dto.EmployeeSummaryResponse;
 import org.beaconfire.employee.dto.UpdateEmployeeProfileRequest;
-import org.beaconfire.employee.entity.Employee;
-import org.beaconfire.employee.entity.EmployeeDocument;
-import org.beaconfire.employee.repository.EmployeeDocumentRepository;
-import org.beaconfire.employee.repository.EmployeeRepository;
+import org.beaconfire.employee.exception.EmployeeNotFoundException;
+import org.beaconfire.employee.repository.EmployeeOnboardingRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-public class EmployeeService  {
+public class EmployeeService {
 
-    private final EmployeeRepository employeeRepository;
-    private final EmployeeDocumentRepository employeeDocumentRepository;
+    private final EmployeeOnboardingRepository employeeRepository;
     private final S3Service s3Service;
 
-    public EmployeeService(
-            EmployeeRepository employeeRepository,
-            EmployeeDocumentRepository employeeDocumentRepository,
-            S3Service s3Service) {
+    public EmployeeService(EmployeeOnboardingRepository employeeRepository, S3Service s3Service) {
         this.employeeRepository = employeeRepository;
-        this.employeeDocumentRepository = employeeDocumentRepository;
         this.s3Service = s3Service;
     }
 
-    public EmployeeProfileResponse getEmployeeId(Long id){
-        Employee employee = employeeRepository.findById(id).orElseThrow(() -> new RuntimeException("Employee not found"));
+    // ─── Profile Operations ──────────────────────────────────────────────────
 
-        return mapToEmployeeProfileResponse(employee);
+    public EmployeeProfileResponse getEmployeeProfile(String id) {
+        Employee emp = employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException(id));
+        return mapToProfile(emp);
     }
 
-    public EmployeeProfileResponse updateEmployeeProfile(Long id, UpdateEmployeeProfileRequest request){
-        Employee employee = employeeRepository.findById(id).orElseThrow(() -> new RuntimeException("Employee not found"));
-
-        employee.setFirstName(request.getFirstName());
-        employee.setLastName(request.getLastName());
-        employee.setMiddleName(request.getMiddleName());
-        employee.setPreferredName(request.getPreferredName());
-
-        employee.setAvatarUrl(request.getAvatarUrl());
-
-        employee.setDateOfBirth(request.getDateOfBirth());
-        employee.setGender(request.getGender());
-
-        employee.setPersonalEmail(request.getPersonalEmail());
-        employee.setWorkEmail(request.getWorkEmail());
-
-        employee.setCellPhone(request.getCellPhone());
-        employee.setWorkPhone(request.getWorkPhone());
-
-        employee.setWorkAuthorization(request.getWorkAuthorization());
-        employee.setWorkAuthorizationStartDate(request.getWorkAuthorizationStartDate());
-        employee.setWorkAuthorizationEndDate(request.getWorkAuthorizationEndDate());
-
-        employee.setEmploymentStartDate(request.getEmploymentStartDate());
-        employee.setEmploymentEndDate(request.getEmploymentEndDate());
-
-        Employee saveEmployee = employeeRepository.save(employee);
-        return mapToEmployeeProfileResponse(saveEmployee);
+    public Employee getByUserId(String userId) {
+        return employeeRepository.findByUserID(userId)
+                .orElseThrow(() -> new EmployeeNotFoundException(userId));
     }
+
+    public EmployeeProfileResponse updateEmployeeProfile(String id, UpdateEmployeeProfileRequest request) {
+        Employee emp = employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException(id));
+
+        if (request.getFirstName() != null)               emp.setFirstName(request.getFirstName());
+        if (request.getLastName() != null)                emp.setLastName(request.getLastName());
+        if (request.getMiddleName() != null)              emp.setMiddleName(request.getMiddleName());
+        if (request.getPreferredName() != null)           emp.setPreferedName(request.getPreferredName());
+        if (request.getEmail() != null)                   emp.setEmail(request.getEmail());
+        if (request.getCellPhone() != null)               emp.setCellPhone(request.getCellPhone());
+        if (request.getAlternatePhone() != null)          emp.setAlternatePhone(request.getAlternatePhone());
+        if (request.getGender() != null)                  emp.setGender(request.getGender());
+        if (request.getDateOfBirth() != null)             emp.setDOB(request.getDateOfBirth());
+        if (request.getStartDate() != null)               emp.setStartDate(request.getStartDate());
+        if (request.getEndDate() != null)                 emp.setEndDate(request.getEndDate());
+        if (request.getDriverLicense() != null)           emp.setDriverLicense(request.getDriverLicense());
+        if (request.getDriverLicenseExpiration() != null) emp.setDriverLicenseExpiration(request.getDriverLicenseExpiration());
+        if (request.getHouseId() != null)                 emp.setHouseID(request.getHouseId());
+        if (request.getContacts() != null)                emp.setContact(request.getContacts());
+        if (request.getAddresses() != null)               emp.setAddress(request.getAddresses());
+        if (request.getVisaStatuses() != null)            emp.setVisaStatus(request.getVisaStatuses());
+
+        Employee saved = employeeRepository.save(emp);
+        return mapToProfile(saved);
+    }
+
+    // ─── HR Operations ───────────────────────────────────────────────────────
 
     public List<EmployeeSummaryResponse> getAllEmployees() {
-        return employeeRepository.findAllByOrderByUserIdAsc()
-            .stream()
-            .map(this::mapToEmployeeSummaryResponse)
-            .collect(Collectors.toList());
+        return employeeRepository.findAll(Sort.by(Sort.Direction.ASC, "FirstName"))
+                .stream()
+                .map(this::mapToSummary)
+                .collect(Collectors.toList());
     }
 
     public List<EmployeeSummaryResponse> searchEmployees(String keyword) {
         return employeeRepository
-            .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrPreferredNameContainingIgnoreCase(
-                keyword,
-                keyword,
-                keyword
-            )
-            .stream()
-            .map(this::mapToEmployeeSummaryResponse)
-            .collect(Collectors.toList());
+                .findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrPreferedNameContainingIgnoreCase(
+                        keyword, keyword, keyword)
+                .stream()
+                .map(this::mapToSummary)
+                .collect(Collectors.toList());
     }
 
-    public List<EmployeeDocumentResponse> getEmployeeDocuments(Long employeeId) {
-        return employeeDocumentRepository.findByEmployeeIdOrderByCreatedDateDesc(employeeId)
-            .stream()
-            .map(this::mapToEmployeeDocumentResponse)
-            .collect(Collectors.toList());
+    // ─── Document Operations ─────────────────────────────────────────────────
+
+    public List<EmployeeDocumentResponse> getEmployeeDocuments(String employeeId) {
+        Employee emp = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
+
+        List<PersonalDocumentDoc> docs = emp.getPersonalDocument();
+        if (docs == null) return Collections.emptyList();
+
+        return docs.stream()
+                .map(this::mapToDocumentResponse)
+                .collect(Collectors.toList());
     }
 
-    private EmployeeProfileResponse mapToEmployeeProfileResponse(Employee employee){
+    // ─── Private Mappers ─────────────────────────────────────────────────────
+
+    private EmployeeProfileResponse mapToProfile(Employee emp) {
         return new EmployeeProfileResponse(
-            employee.getId(),
-            employee.getUserId(),
-            employee.getFirstName(),
-            employee.getLastName(),
-            employee.getMiddleName(),
-            employee.getPreferredName(),
-            employee.getAvatarUrl(),
-            employee.getDateOfBirth(),
-            employee.getGender(),
-            getLastFourDigits(employee.getSsn()),
-            employee.getPersonalEmail(),
-            employee.getWorkEmail(),
-            employee.getCellPhone(),
-            employee.getWorkPhone(),
-            employee.getWorkAuthorization(),
-            employee.getWorkAuthorizationStartDate(),
-            employee.getWorkAuthorizationEndDate(),
-            employee.getEmploymentStartDate(),
-            employee.getEmploymentEndDate()
+                emp.getID(),
+                emp.getUserID(),
+                emp.getFirstName(),
+                emp.getLastName(),
+                emp.getMiddleName(),
+                emp.getPreferedName(),
+                emp.getEmail(),
+                emp.getCellPhone(),
+                emp.getAlternatePhone(),
+                emp.getGender(),
+                getLastFourDigits(emp.getSSN()),
+                emp.getDOB(),
+                emp.getStartDate(),
+                emp.getEndDate(),
+                emp.getDriverLicense(),
+                emp.getDriverLicenseExpiration(),
+                emp.getHouseID(),
+                getActiveVisaType(emp.getVisaStatus()),
+                emp.getContact(),
+                emp.getAddress(),
+                emp.getVisaStatus()
         );
     }
 
-    private EmployeeSummaryResponse mapToEmployeeSummaryResponse(Employee employee){
+    private EmployeeSummaryResponse mapToSummary(Employee emp) {
         return new EmployeeSummaryResponse(
-            employee.getId(),
-            employee.getUserId(),
-            buildLegalFullName(employee),
-            employee.getPreferredName(),
-            getLastFourDigits(employee.getSsn()),
-            employee.getEmploymentStartDate(),
-            employee.getWorkAuthorization()
+                emp.getID(),
+                emp.getUserID(),
+                buildLegalFullName(emp),
+                emp.getPreferedName(),
+                getLastFourDigits(emp.getSSN()),
+                emp.getStartDate(),
+                getActiveVisaType(emp.getVisaStatus())
         );
     }
 
-    private EmployeeDocumentResponse mapToEmployeeDocumentResponse(EmployeeDocument document){
-        String previewUrl = s3Service.generatePreviewURL(document.getS3Key());
-        String downloadUrl = s3Service.generateDownloadURL(document.getS3Key(), document.getDocumentName());
+    private EmployeeDocumentResponse mapToDocumentResponse(PersonalDocumentDoc doc) {
+        String previewUrl  = doc.getPath() != null ? s3Service.generatePreviewURL(doc.getPath())                  : null;
+        String downloadUrl = doc.getPath() != null ? s3Service.generateDownloadURL(doc.getPath(), doc.getTitle()) : null;
 
         return new EmployeeDocumentResponse(
-            document.getId(),
-            document.getDocumentName(),
-            document.getDocumentType(),
-            previewUrl,
-            downloadUrl,
-            document.getCreatedDate()
+                doc.getID(),
+                doc.getTitle(),
+                doc.getComment(),
+                previewUrl,
+                downloadUrl,
+                doc.getCreateDate()
         );
     }
 
-    private String getLastFourDigits(String ssn){
-        if(ssn == null || ssn.length() < 4){
-            return null;
-        }
+    private String getActiveVisaType(List<VisaStatusDoc> visaList) {
+        if (visaList == null) return null;
+        return visaList.stream()
+                .filter(v -> Boolean.TRUE.equals(v.getActiveFlag()))
+                .map(VisaStatusDoc::getVisaType)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private String getLastFourDigits(String ssn) {
+        if (ssn == null || ssn.length() < 4) return null;
         return ssn.substring(ssn.length() - 4);
     }
 
-    private String buildLegalFullName(Employee employee){
-        StringBuilder fullName = new StringBuilder();
-
-        if(employee.getFirstName() != null){
-            fullName.append(employee.getFirstName());
-        }
-
-        if(employee.getMiddleName() != null && !employee.getMiddleName().isEmpty()){
-            fullName.append(employee.getMiddleName());
-        }
-
-        if(employee.getLastName() != null){
-            fullName.append(employee.getLastName());
-        }
-
-        return fullName.toString().trim();
+    private String buildLegalFullName(Employee emp) {
+        StringBuilder sb = new StringBuilder();
+        if (emp.getFirstName() != null)                                    sb.append(emp.getFirstName()).append(" ");
+        if (emp.getMiddleName() != null && !emp.getMiddleName().trim().isEmpty()) sb.append(emp.getMiddleName()).append(" ");
+        if (emp.getLastName() != null)                                     sb.append(emp.getLastName());
+        return sb.toString().trim();
     }
 }

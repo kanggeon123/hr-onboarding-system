@@ -3,7 +3,6 @@ package org.beaconfire.employee.service;
 import org.beaconfire.employee.document.Employee;
 import org.beaconfire.employee.exception.EmployeeNotFoundException;
 import org.beaconfire.employee.repository.EmployeeOnboardingRepository;
-import org.beaconfire.employee.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,8 +20,7 @@ public class EmployeeOnboardingService {
     }
 
     public Employee getEmployeeById(String id) {
-        System.out.println("6a143189a496a7367d49d412");
-        return employeeOnboardingRepository.findById("6a143189a496a7367d49d412")
+        return employeeOnboardingRepository.findById(id)
                 .orElseThrow(() -> new EmployeeNotFoundException(id));
     }
 

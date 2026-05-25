@@ -19,9 +19,16 @@ public class HRHiringController {
         this.reviewService = reviewService;
     }
 
+    /**
+     * Generate a registration token and send the invitation email to the new hire.
+     * <p>
+     * TODO: replace the hardcoded hrUserId (0) with the authenticated HR user's ID
+     *       once Spring Security is re-enabled and the JWT filter is in place.
+     */
     @PostMapping("/registration-token")
     public GenerateTokenResponse generateRegistrationToken(@Valid @RequestBody GenerateTokenRequest request) {
-        return tokenService.generateTokenAndSendEmail(request.email());
+        // hrUserId will come from the security context once auth is wired in
+        return tokenService.generateTokenAndSendEmail(request.email(), 0);
     }
 
     @GetMapping("/applications")

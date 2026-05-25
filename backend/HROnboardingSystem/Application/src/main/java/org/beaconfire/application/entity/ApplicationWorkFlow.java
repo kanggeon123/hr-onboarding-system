@@ -17,7 +17,7 @@ public class ApplicationWorkFlow {
     @Column(name = "ID")
     private Integer id;
 
-    @Column(name = "EmployeeID", length = 100, nullable = false)
+    @Column(name = "EmployeeID", columnDefinition = "CHAR(24)", nullable = false)
     private String employeeID;
 
     // for insert

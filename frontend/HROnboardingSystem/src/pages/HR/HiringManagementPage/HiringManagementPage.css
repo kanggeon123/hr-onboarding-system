@@ -1,0 +1,401 @@
+/* ── Page wrapper ─────────────────────────────── */
+.hm-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  text-align: left;
+}
+
+.hm-page h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--text-h);
+}
+
+.hm-page .hm-subtitle {
+  color: var(--text);
+  margin: 0 0 24px;
+  font-size: 15px;
+}
+
+/* ── Card ─────────────────────────────────────── */
+.hm-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 22px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* ── Section header ───────────────────────────── */
+.hm-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.hm-section-header h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.hm-section-header p {
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* ── Token form ───────────────────────────────── */
+.hm-token-form {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.hm-token-form input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.hm-token-form input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ── Alerts ───────────────────────────────────── */
+.hm-alert {
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.hm-alert.error {
+  background: #fee4e2;
+  color: #912018;
+}
+
+.hm-alert.success {
+  background: #dcfae6;
+  color: #075e45;
+}
+
+.hm-alert.global {
+  margin-bottom: 16px;
+}
+
+.hm-link-box {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.04);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+/* ── Pill / loading badge ─────────────────────── */
+.hm-pill {
+  background: var(--accent-bg);
+  color: var(--accent);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── Layout: list + review side-by-side ──────── */
+.hm-layout {
+  display: grid;
+  grid-template-columns: minmax(400px, 1fr) minmax(480px, 1.1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+/* ── Table ────────────────────────────────────── */
+.hm-table-wrap {
+  overflow-x: auto;
+  margin-top: 4px;
+}
+
+.hm-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.hm-table th,
+.hm-table td {
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 10px;
+  vertical-align: middle;
+}
+
+.hm-table th {
+  color: var(--text);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.hm-table tr.selected-row {
+  background: var(--accent-bg);
+}
+
+.hm-table .hm-empty {
+  text-align: center;
+  color: var(--text);
+  padding: 32px;
+  font-size: 14px;
+}
+
+/* ── Status badge ─────────────────────────────── */
+.hm-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--border);
+  color: var(--text-h);
+  text-transform: uppercase;
+}
+
+.hm-status.pending { background: #fff7d6; color: #7a4b00; }
+.hm-status.pending_review { background: #fff7d6; color: #7a4b00; }
+.hm-status.approved { background: #dcfae6; color: #075e45; }
+.hm-status.rejected { background: #fee4e2; color: #912018; }
+
+/* ── Buttons ──────────────────────────────────── */
+.hm-btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.hm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hm-btn.primary {
+  background: #146c43;
+  color: #fff;
+}
+
+.hm-btn.secondary {
+  background: var(--code-bg);
+  color: var(--text-h);
+  border: 1px solid var(--border);
+}
+
+.hm-btn.danger {
+  background: #b42318;
+  color: #fff;
+}
+
+.hm-btn.send {
+  background: var(--text-h);
+  color: var(--bg);
+}
+
+/* ── Read-only fields grid ────────────────────── */
+.hm-grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.hm-field {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--code-bg);
+}
+
+.hm-field span {
+  display: block;
+  color: var(--text);
+  font-size: 11px;
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.hm-field strong {
+  font-size: 14px;
+  color: var(--text-h);
+  word-break: break-word;
+}
+
+/* ── Application name + email ─────────────────── */
+.hm-name strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.hm-name .hm-sub {
+  font-size: 12px;
+  color: var(--text);
+}
+
+/* ── Comment boxes ────────────────────────────── */
+.hm-comment-box {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.hm-comment-box label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.hm-comment-box textarea,
+.hm-decision-panel textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text-h);
+  min-height: 80px;
+  resize: vertical;
+}
+
+.hm-comment-box textarea:focus,
+.hm-decision-panel textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* ── Documents ────────────────────────────────── */
+.hm-documents {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.hm-doc-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.hm-doc-card strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-h);
+  margin-bottom: 2px;
+}
+
+.hm-doc-card .hm-sub {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.hm-doc-card a {
+  color: var(--accent);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.hm-doc-card a:hover {
+  text-decoration: underline;
+}
+
+.hm-required {
+  margin-left: 8px;
+  background: #fff7d6;
+  color: #7a4b00;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ── Decision panel ───────────────────────────── */
+.hm-decision-panel {
+  margin-top: 22px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.hm-decision-panel label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.hm-decision-panel .hm-reject-hint {
+  font-size: 12px;
+  color: var(--text);
+  margin-top: -4px;
+}
+
+.hm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ── Placeholder ──────────────────────────────── */
+.hm-placeholder {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ── Review card header ───────────────────────── */
+.hm-review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+/* ── Responsive ───────────────────────────────── */
+@media (max-width: 960px) {
+  .hm-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .hm-token-form {
+    flex-direction: column;
+  }
+
+  .hm-grid-two {
+    grid-template-columns: 1fr;
+  }
+}

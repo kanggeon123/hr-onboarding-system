@@ -29,5 +29,5 @@ public class Facility {
 
     @Builder.Default
     @Column(name = "Quantity", nullable = false)
-    private Integer quantity = 0;
+    private Integer quantity = 1;
 }

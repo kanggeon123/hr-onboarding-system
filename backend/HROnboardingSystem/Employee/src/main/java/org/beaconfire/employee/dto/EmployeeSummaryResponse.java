@@ -1,24 +1,23 @@
 package org.beaconfire.employee.dto;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-import java.time.LocalDate;
+import java.util.Date;
 
-@Getter
-@Setter
-@NoArgsConstructor
+@Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class EmployeeSummaryResponse {
-    private Long id;
-    private Long userId;
+
+    private String id;
+    private String userId;
 
     private String legalFullName;
     private String preferredName;
 
     private String ssnLastFour;
-    private LocalDate employmentStartDate;
-    private String visaStatus;
+    private Date   employmentStartDate;
+    private String visaType;
 }

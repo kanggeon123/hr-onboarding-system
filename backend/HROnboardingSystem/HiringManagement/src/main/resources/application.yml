@@ -8,6 +8,13 @@ spring:
   config:
     import: optional:configserver:http://localhost:8888
 
+  jpa:
+    hibernate:
+      ddl-auto: validate
+      naming:
+        # Preserve PascalCase table/column names exactly as declared in @Table/@Column
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+
 #  data:
 #    mongodb:
 #      uri: mongodb+srv://t3_employee:***REMOVED***@t3mongodb.uatiejk.mongodb.net/t3mongodb?retryWrites=true&w=majority&appName=t3mongodb

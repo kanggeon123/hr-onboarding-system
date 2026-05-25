@@ -1,21 +1,20 @@
 package org.beaconfire.employee.dto;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 
-@Getter
-@Setter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class EmployeeDocumentResponse {
-    private Long id;
-    private String documentName;
-    private String documentType;
+
+    private String id;
+    private String title;
+    private String comment;
     private String previewUrl;
     private String downloadUrl;
-    private LocalDateTime createdDate;
+    private Date   createDate;
 }

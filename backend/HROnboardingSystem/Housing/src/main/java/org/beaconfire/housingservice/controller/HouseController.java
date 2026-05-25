@@ -38,6 +38,14 @@ public class HouseController {
         return houseService.getHouseDetail(houseId);
     }
 
+    @Operation(summary = "Get the house assigned to the currently logged-in employee")
+    @GetMapping("/my-house")
+    public HouseDetailResponse getMyHouse(
+            @RequestParam("UserID") String userID
+    ) {
+        return houseService.getMyHouse(userID);
+    }
+
     @PreAuthorize("hasRole('HR')")
     @Operation(summary = "Create a new house")
     @PostMapping

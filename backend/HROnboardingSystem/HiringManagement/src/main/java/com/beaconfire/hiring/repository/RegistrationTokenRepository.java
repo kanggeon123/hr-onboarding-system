@@ -1,9 +1,15 @@
 package com.beaconfire.hiring.repository;
 
-import org.springframework.data.mongodb.repository.MongoRepository;
+import com.beaconfire.hiring.entity.RegistrationToken;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-public interface RegistrationTokenRepository extends MongoRepository<RegistrationToken, String> {
+@Repository
+public interface RegistrationTokenRepository extends JpaRepository<RegistrationToken, Long> {
+
     Optional<RegistrationToken> findByToken(String token);
+
+    Optional<RegistrationToken> findByEmail(String email);
 }

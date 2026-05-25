@@ -1,5 +1,6 @@
 package org.beaconfire.housingservice.service;
 
+import org.beaconfire.housingservice.document.EmployeeDocument;
 import org.beaconfire.housingservice.dto.CreateHouseRequest;
 import org.beaconfire.housingservice.dto.FacilityResponse;
 import org.beaconfire.housingservice.dto.HouseDetailResponse;
@@ -7,11 +8,14 @@ import org.beaconfire.housingservice.dto.HouseListResponse;
 import org.beaconfire.housingservice.entity.Facility;
 import org.beaconfire.housingservice.entity.House;
 import org.beaconfire.housingservice.entity.Landlord;
+import org.beaconfire.housingservice.repository.EmployeeMongoRepository;
 import org.beaconfire.housingservice.repository.FacilityRepository;
 import org.beaconfire.housingservice.repository.HouseRepository;
 import org.beaconfire.housingservice.repository.LandlordRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -21,13 +25,16 @@ public class HouseService {
     private final HouseRepository houseRepository;
     private final FacilityRepository facilityRepository;
     private final LandlordRepository landlordRepository;
+    private final EmployeeMongoRepository employeeMongoRepository;
 
     public HouseService(HouseRepository houseRepository,
                         FacilityRepository facilityRepository,
-                        LandlordRepository landlordRepository) {
+                        LandlordRepository landlordRepository,
+                        EmployeeMongoRepository employeeMongoRepository) {
         this.houseRepository = houseRepository;
         this.facilityRepository = facilityRepository;
         this.landlordRepository = landlordRepository;
+        this.employeeMongoRepository = employeeMongoRepository;
     }
 
     @Transactional(readOnly = true)
@@ -80,6 +87,32 @@ public class HouseService {
                 .description(facility.getDescription())
                 .quantity(facility.getQuantity())
                 .build();
+    }
+
+    public HouseDetailResponse getMyHouse(String userID) {
+        // Step 1: find the employee in MongoDB by userId
+        EmployeeDocument employee = employeeMongoRepository.findByUserId(userID)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Employee not found with userId: " + userID
+                ));
+
+        // Step 2: validate that a house has been assigned
+        String houseIdStr = employee.getHouseID();
+        if (houseIdStr == null || houseIdStr.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No house has been assigned to this employee yet"
+            );
+        }
+
+        // Step 3: fetch house details from MySQL using the HouseID
+        Integer houseId = Integer.parseInt(houseIdStr);
+        HouseDetailResponse response = getHouseDetail(houseId);
+
+        // Step 4: attach the employee's MongoDB _id to the response
+        response.setUserId(employee.getUserId());
+        return response;
     }
 
     @Transactional

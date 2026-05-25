@@ -1,6 +1,4 @@
-import React from "react";
-
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { hiringApi } from '../../services/hiringApi';
 
 export default function TokenGenerator() {
@@ -26,25 +24,38 @@ export default function TokenGenerator() {
   }
 
   return (
-    <section className="card">
-      <h2>Registration Token Generation</h2>
-      <p className="muted">Enter a new hire email. The backend creates a 3-hour token and logs the email message.</p>
-      <form className="token-form" onSubmit={handleSubmit}>
+    <section className="hm-card">
+      <div className="hm-section-header">
+        <div>
+          <h2>Registration Token</h2>
+          <p>Enter a new hire's email to generate a 3-hour registration link and send the invitation.</p>
+        </div>
+      </div>
+
+      <form className="hm-token-form" onSubmit={handleSubmit}>
         <input
           type="email"
           placeholder="new.hire@example.com"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <button type="submit" disabled={loading}>{loading ? 'Sending...' : 'Generate Token and Send Email'}</button>
+        <button type="submit" className="hm-btn send" disabled={loading}>
+          {loading ? 'Sending…' : 'Generate & Send'}
+        </button>
       </form>
-      {error && <div className="alert error">{error}</div>}
+
+      {error && <div className="hm-alert error">{error}</div>}
+
       {result && (
-        <div className="alert success">
-          <strong>Token generated for {result.email}</strong>
-          <div>Expires: {new Date(result.expiresAt).toLocaleString()}</div>
-          <div className="link-box">{result.registrationLink}</div>
+        <div className="hm-alert success">
+          <strong>Invitation sent to {result.email}</strong>
+          <div style={{ marginTop: 4, fontSize: 13 }}>
+            Expires: {new Date(result.expiresAt).toLocaleString()}
+          </div>
+          {result.registrationLink && (
+            <div className="hm-link-box">{result.registrationLink}</div>
+          )}
         </div>
       )}
     </section>

@@ -21,7 +21,7 @@ public class User {
     @Column(name = "ID")
     private Long id;
 
-    @Column(name = "Username", nullable = false, unique = true, length = 100)
+    @Column(name = "Username", nullable = false, length = 100)
     private String username;
 
     @Column(name = "Email", nullable = false, unique = true, length = 255)

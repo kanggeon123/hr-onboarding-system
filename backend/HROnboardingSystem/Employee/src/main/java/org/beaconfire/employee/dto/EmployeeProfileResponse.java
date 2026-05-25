@@ -1,42 +1,46 @@
 package org.beaconfire.employee.dto;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
+import org.beaconfire.employee.document.AddressDoc;
+import org.beaconfire.employee.document.ContactDoc;
+import org.beaconfire.employee.document.VisaStatusDoc;
 
-import java.time.LocalDate;
+import java.util.Date;
+import java.util.List;
 
-@Getter
-@Setter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class EmployeeProfileResponse {
-    private Long id;
-    private Long userId;
+
+    private String id;
+    private String userId;
 
     private String firstName;
     private String lastName;
     private String middleName;
     private String preferredName;
 
-    private String avatarUrl;
+    private String email;
+    private String cellPhone;
+    private String alternatePhone;
 
-    private LocalDate dateOfBirth;
     private String gender;
-
     private String ssnLastFour;
 
-    private String personalEmail;
-    private String workEmail;
+    private Date dateOfBirth;
+    private Date employmentStartDate;
+    private Date employmentEndDate;
 
-    private String cellPhone;
-    private String workPhone;
+    private String driverLicense;
+    private Date driverLicenseExpiration;
 
-    private String workAuthorization;
-    private LocalDate workAuthorizationStartDate;
-    private LocalDate workAuthorizationEndDate;
+    private String houseId;
+    private String activeVisaType;
 
-    private LocalDate employmentStartDate;
-    private LocalDate employmentEndDate;
+    private List<ContactDoc>   contacts;
+    private List<AddressDoc>   addresses;
+    private List<VisaStatusDoc> visaStatuses;
 }

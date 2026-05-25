@@ -36,6 +36,7 @@ public class OnboardingService {
 
     public String submitOnboarding(Employee employee) {
         // save employee and return employeeId
+        System.out.println(employee);
         String employeeId = employeeClient.createEmployee(employee)
                 .getData()
                 .get("employeeId");
@@ -45,6 +46,7 @@ public class OnboardingService {
         workflow.setEmployeeID(employeeId);
         workflow.setStatus(ApplicationStatus.PENDING.name());
         workflow.setApplicationType("Onboarding");
+        System.out.println(workflow);
         onboardingApplicationWorkFlowRepository.save(workflow);
 
         return employeeId;

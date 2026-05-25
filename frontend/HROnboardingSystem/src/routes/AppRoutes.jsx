@@ -13,6 +13,10 @@ import OnboardingPage from '../pages/OnboardingPage/OnboardingPage';
 import DocumentPage from '../pages/OnboardingPage/DocumentPage';
 import ApplicationStatusPage from '../pages/OnboardingPage/ApplicationStatusPage';
 import RevisionPage from '../pages/OnboardingPage/RevisionPage';
+import HRHousingListPage from '../pages/Housing/HRHousingListPage';
+import CreateHousePage from '../pages/Housing/CreateHousePage';
+import HRHouseDetailPage from '../pages/Housing/HRHouseDetailPage';
+import EmployeeHousingPage from '../pages/Housing/EmployeeHousingPage';
 
 
 
@@ -32,6 +36,7 @@ const AppRoutes = () => {
         <Route path="/employee/home" element={<EmployeeHomePage />} />
         <Route path="/employee/personal-information" element={<PersonalInformationPage />} />
         <Route path="/employee/visa-status" element={<EmployeeVisaStatusPage />} />
+        <Route path="/housing" element={<EmployeeHousingPage />} />
       </Route>
 
       <Route
@@ -44,6 +49,9 @@ const AppRoutes = () => {
         <Route path="/hr/home" element={<HrHomePage />} />
         <Route path="/hr/visa-status" element={<HrVisaStatusPage />} />
         <Route path="/hr/hiring" element={<HiringManagementPage />} />
+        <Route path="/hr/housing" element={<HRHousingListPage />} />
+        <Route path="/hr/housing/create" element={<CreateHousePage />} />
+        <Route path="/hr/housing/:houseId" element={<HRHouseDetailPage />} />
       </Route>
 
       <Route path="/onboarding" element={<OnboardingPage />} />

@@ -1,17 +1,18 @@
-import React from "react";
+import React from 'react';
 
 export default function ApplicationList({ applications, selectedId, onSelect, loading }) {
   return (
-    <section className="card">
-      <div className="section-header">
+    <section className="hm-card">
+      <div className="hm-section-header">
         <div>
-          <h2>Ongoing Onboarding Applications</h2>
-          <p className="muted">HR can click each item to review the submitted form and documents.</p>
+          <h2>Pending Applications</h2>
+          <p>Click <em>Review</em> to open an application in the panel on the right.</p>
         </div>
-        {loading && <span className="pill">Loading</span>}
+        {loading && <span className="hm-pill">Loading…</span>}
       </div>
-      <div className="table-wrap">
-        <table>
+
+      <div className="hm-table-wrap">
+        <table className="hm-table">
           <thead>
             <tr>
               <th>Name</th>
@@ -25,17 +26,34 @@ export default function ApplicationList({ applications, selectedId, onSelect, lo
             {applications.map((app) => (
               <tr key={app.id} className={selectedId === app.id ? 'selected-row' : ''}>
                 <td>
-                  <strong>{app.legalFullName}</strong>
-                  <div className="muted small">{app.email}</div>
+                  <div className="hm-name">
+                    <strong>{app.legalFullName}</strong>
+                    <span className="hm-sub">{app.email}</span>
+                  </div>
                 </td>
-                <td>{app.applicationType}</td>
-                <td><span className={`status ${app.status.toLowerCase()}`}>{app.status}</span></td>
-                <td>{new Date(app.lastModificationDate).toLocaleString()}</td>
-                <td><button className="secondary" onClick={() => onSelect(app.id)}>Review</button></td>
+                <td style={{ fontSize: 13 }}>{app.applicationType}</td>
+                <td>
+                  <span className={`hm-status ${app.status?.toLowerCase()}`}>
+                    {app.status}
+                  </span>
+                </td>
+                <td style={{ fontSize: 13, whiteSpace: 'nowrap' }}>
+                  {new Date(app.lastModificationDate).toLocaleDateString()}
+                </td>
+                <td>
+                  <button className="hm-btn secondary" onClick={() => onSelect(app.id)}>
+                    Review
+                  </button>
+                </td>
               </tr>
             ))}
+
             {!applications.length && !loading && (
-              <tr><td colSpan="5" className="empty">No ongoing applications.</td></tr>
+              <tr>
+                <td colSpan="5" className="hm-empty">
+                  No pending applications.
+                </td>
+              </tr>
             )}
           </tbody>
         </table>

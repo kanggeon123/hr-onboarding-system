@@ -26,7 +26,7 @@ public class FacilityReportDetail {
     @Column(name = "EmployeeID", nullable = false, columnDefinition = "CHAR(24)")
     private String employeeId;
 
-    @Column(name = "Comment", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "Comment", columnDefinition = "TEXT")
     private String comment;
 
     @Column(name = "CreateDate")

@@ -3,7 +3,6 @@ package org.beaconfire.employee.controller;
 import org.beaconfire.employee.document.Employee;
 import org.beaconfire.employee.dto.ApiResponse;
 import org.beaconfire.employee.service.EmployeeOnboardingService;
-import org.beaconfire.employee.service.EmployeeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,6 +12,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/employees")
 public class EmployeeOnboardingController {
+
     private final EmployeeOnboardingService employeeOnboardingService;
 
     public EmployeeOnboardingController(EmployeeOnboardingService employeeOnboardingService) {
