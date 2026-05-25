@@ -12,7 +12,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 public class DocumentDto {
-    private Integer id;
+    private String id;
     private String path;
     private String title;
     private String comment;
