@@ -32,7 +32,7 @@ public class EmployeeService {
     // ─── Profile Operations ──────────────────────────────────────────────────
 
     public EmployeeProfileResponse getEmployeeProfile(String userId) {
-        Employee emp = employeeOnboardingRepository.findEmplyeeByUserId(userId)
+        Employee emp = employeeOnboardingRepository.findByUserId(userId)
                 .orElseThrow(() -> new EmployeeNotFoundException(userId));
         return mapToProfile(emp);
     }
@@ -91,7 +91,7 @@ public class EmployeeService {
     // ─── Document Operations ─────────────────────────────────────────────────
 
     public List<EmployeeDocumentResponse> getEmployeeDocuments(String userId) {
-        Employee emp = employeeRepository.findEmplyeeByUserId(userId)
+        Employee emp = employeeRepository.findByUserId(userId)
                 .orElseThrow(() -> new EmployeeNotFoundException(userId));
 
         List<PersonalDocumentDoc> docs = emp.getPersonalDocument();

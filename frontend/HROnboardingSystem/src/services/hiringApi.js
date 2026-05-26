@@ -19,8 +19,8 @@ async function request(path, options = {}) {
 }
 
 export const hiringApi = {
-  generateToken(email) {
-    return request('/registration-token', {
+  generateToken(email, userId) {
+    return request(`/registration-token?userId=${userId}`, {
       method: 'POST',
       body: JSON.stringify({ email }),
     });

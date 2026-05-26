@@ -1,0 +1,302 @@
+.visa-status-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+
+    
+    .header {
+        // background-color: #d0a0a0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        @media (max-width: 768px) {
+            flex-direction: column;
+            // align-items: flex-start;
+            gap: 20px;
+        }
+
+        .title {
+            color: #222;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 6px;
+        
+            button {
+                background: transparent;
+                padding: 6px 12px;
+
+                font: inherit;
+                font-size: 15px;
+                border: 1px solid var(--accent);
+                border-radius: 8px;
+                cursor: pointer;
+        
+                &.active {
+                    background: var(--accent-bg);
+                    color: var(--accent);
+                    border-color: var(--accent);
+                }
+            }
+        }
+    }
+
+    hr {
+        width: 100%;
+        border-color: #baa5cd;
+    }
+
+    .content {
+        // background-color: #81ab6d;
+        color: var(--text-h);
+        flex: 1;
+
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-height: 0;
+
+        .application-steps {
+            // background-color: #cce6c1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+
+            .step-item {
+                border: 2px solid var(--accent);
+                border-radius: 10px;
+            
+                .step-header {
+                    background-color: var(--accent-bg);
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 16px 20px;
+                    
+            
+                    .step-label {
+                        font-size: 16px;
+                        font-weight: 600;
+                    }
+            
+                    .step-status {
+                        padding: 4px 10px;
+                        font-size: 13px;
+                        font-weight: 500;
+                        border-radius: 6px;
+
+            
+                        &.completed {
+                            background-color: #b3eaab;
+                            color: rgb(34, 109, 52);
+                            border: 2px solid var(--accent-border);
+                        }
+                        &.pending {
+                            background-color: #e9e77e;
+                            color: #854d04;
+                            border: 2px solid var(--accent-border);
+                        }
+                        &.rejected {
+                            background-color: #ffbaba;
+                            color: #ae202e;
+                            border: 2px solid var(--accent-border);
+                        }
+                        &.not-started {
+                            background-color: #e2e3e5;
+                            color: #6c757d;
+                        }
+                    }
+                }
+            
+                .step-content {
+                    color:   var(--text);
+                    padding: 16px 20px;
+                    font-size: 14px;
+
+                    border-top: 2px solid var(--accent-border);
+            
+                    .step-comment {
+                        background-color: #f8d7da;
+                        color: #721c24;
+                        margin: 8px 0 20px 0;
+                        padding: 10px;
+                        font-size: 13px;
+                        border-radius: 6px;
+                    }
+
+                    .description {
+                        font-size: 16px;
+                    }
+            
+                    .step-actions {
+                        display: flex;
+                        gap: 10px;
+                        margin-top: 14px;
+            
+                        button {
+                            background-color: var(--accent);
+                            color: white;
+                            padding: 8px 16px;
+                            font: inherit;
+                            font-size: 14px;
+                            border-radius: 6px;
+                            border: none;
+                            cursor: pointer;
+
+                            &:hover {
+                                background-color: var(--accent-bg);
+                                color: var(--accent);
+                            }
+                        }
+
+                        .spinner {
+                            animation: rotate 1s linear infinite;
+
+                            @keyframes rotate {
+                                from { transform: rotate(0deg); }
+                                to { transform: rotate(360deg); }
+                            }
+                        }
+
+                    }
+                }
+            
+                &.step-not-started {
+                    opacity: 0.5;
+                }
+            }
+        }
+
+        .application-files {
+            padding: 20px;
+        
+            .file-list {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+        
+            .file-item {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                padding: 14px 20px;
+                border: 2px solid var(--accent);
+                border-radius: 10px;
+                cursor: pointer;
+            
+                &:hover {
+                    background-color: var(--accent-bg);
+                }
+            
+                .file-row {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+            
+                    .file-icon {
+                        font-size: 20px;
+                    }
+            
+                    .file-title {
+                        font-size: 15px;
+                        font-weight: 600;
+                        flex: 1;
+                    }
+            
+                    .file-date {
+                        font-size: 13px;
+                        color: #888;
+                    }
+                }
+            
+                .file-comment {
+                    background-color: #e5f8d7;
+                    color: #425211;
+                    margin-left: 32px;
+                    padding: 8px 12px;
+                    font-size: 13px;
+                    border-radius: 6px;
+                }
+            }
+        
+            .preview-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            }
+        
+            .preview-modal {
+                background: white;
+                width: 80%;
+                height: 80%;
+                border-radius: 10px;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+        
+            .preview-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 14px 20px;
+                border-bottom: 2px solid var(--accent-border);
+                font-weight: 600;
+        
+                button {
+                    background: transparent;
+                    border: none;
+                    font-size: 18px;
+                    cursor: pointer;
+                }
+            }
+        
+            .preview-iframe {
+                flex: 1;
+                width: 100%;
+                border: none;
+            }
+        
+            .preview-footer {
+                padding: 14px 20px;
+                border-top: 2px solid var(--accent-border);
+                text-align: right;
+        
+                button {
+                    background-color: var(--accent);
+                    color: white;
+                    padding: 8px 16px;
+                    font: inherit;
+                    font-size: 14px;
+                    border-radius: 6px;
+                    border: none;
+                    cursor: pointer;
+        
+                    &:hover {
+                        background-color: var(--accent-bg);
+                        color: var(--accent);
+                    }
+                }
+            }
+        }
+    }
+}
+

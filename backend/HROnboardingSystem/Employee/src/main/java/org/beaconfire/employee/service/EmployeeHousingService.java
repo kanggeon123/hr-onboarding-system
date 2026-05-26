@@ -37,7 +37,7 @@ public class EmployeeHousingService {
     }
 
     public Employee getEmployeeByUserId(String UserId) {
-        return employeeOnboardingRepository.findEmplyeeByUserId(UserId)
+        return employeeOnboardingRepository.findByUserId(UserId)
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
     }
 

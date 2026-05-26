@@ -23,21 +23,17 @@ public class RegistrationTokenService {
         this.properties = properties;
     }
 
-    /**
-     * Generates a registration token for {@code email}, persists it, and sends the invitation email.
-     *
-     * @param email     the new hire's email address
-     * @param hrUserId  the ID of the HR user creating this token (FK → User.ID)
-     */
-    public GenerateTokenResponse generateTokenAndSendEmail(String email, Integer hrUserId) {
+    public GenerateTokenResponse generateTokenAndSendEmail(String email, Integer userId) {
         String tokenValue = UUID.randomUUID().toString();
         LocalDateTime expiresAt = LocalDateTime.now().plusHours(properties.getRegistrationTokenHours());
+
+        System.out.println(userId);
 
         RegistrationToken token = RegistrationToken.builder()
                 .token(tokenValue)
                 .email(email)
                 .expirationDate(expiresAt)
-                .createBy(hrUserId)
+                .createBy(userId)
                 .build();
         tokenRepository.save(token);
 

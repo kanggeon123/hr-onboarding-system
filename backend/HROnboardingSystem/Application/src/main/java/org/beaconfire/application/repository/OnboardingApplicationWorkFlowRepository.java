@@ -11,6 +11,6 @@ import java.util.Optional;
 
 public interface OnboardingApplicationWorkFlowRepository extends JpaRepository<ApplicationWorkFlow, Integer> {
 
-    Optional<ApplicationWorkFlow> findByEmployeeID(String employeeID);
+    Optional<ApplicationWorkFlow> findByEmployeeId(String employeeId);
 
 }

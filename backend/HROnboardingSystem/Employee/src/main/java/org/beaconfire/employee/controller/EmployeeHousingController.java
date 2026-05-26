@@ -49,7 +49,7 @@ public class EmployeeHousingController {
         return ResponseEntity.ok(employeeHousingService.getEmployeeById(id));
     }
 
-    @GetMapping("/users/{id}")
+    @GetMapping("/users/{userId}")
     public ResponseEntity<Employee> getEmployeeByUserId(@PathVariable String userId) {
         return ResponseEntity.ok(employeeHousingService.getEmployeeByUserId(userId));
     }

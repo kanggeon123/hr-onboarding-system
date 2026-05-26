@@ -1,0 +1,228 @@
+.visa-status-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+
+    
+    .header {
+        // background-color: #d0a0a0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        @media (max-width: 768px) {
+            flex-direction: column;
+            // align-items: flex-start;
+            gap: 20px;
+        }
+
+        .title {
+            color: #222;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+    }
+
+    hr {
+        width: 100%;
+        border-color: #baa5cd;
+    }
+
+    .content {
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        th {
+            background-color: #4a3f6b;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        tr:hover td {
+            background-color: #f5f3fa;
+        }
+
+        .days-warning {
+            color: #d32f2f;
+            font-weight: 600;
+        }
+
+        .action-cell {
+            white-space: nowrap;
+        
+            button {
+                margin-right: 8px;
+            }
+        }
+
+        .btn-approve {
+            padding: 6px 14px;
+            background-color: #4caf50;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+
+            &:hover {
+                background-color: #388e3c;
+            }
+        }
+
+        .btn-reject {
+            padding: 6px 14px;
+            background-color: #e53935;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+
+            &:hover {
+                background-color: #c62828;
+            }
+        }
+
+        .no-action {
+            color: #999;
+            font-size: 13px;
+        }
+
+        .btn-docs {
+            padding: 6px 12px;
+            background: none;
+            border: 1px solid #4a3f6b;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #4a3f6b;
+
+            &:hover {
+                background-color: #f5f3fa;
+            }
+        }
+
+        .reject-row td {
+            background-color: #fff5f5;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .reject-panel {
+            padding: 12px 0;
+
+            textarea {
+                width: 100%;
+                min-height: 80px;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                font-size: 14px;
+                resize: vertical;
+                box-sizing: border-box;
+            }
+
+            .reject-actions {
+                margin-top: 10px;
+                display: flex;
+                gap: 10px;
+
+                .btn-confirm-reject {
+                    padding: 8px 16px;
+                    background-color: #e53935;
+                    color: #fff;
+                    border: none;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-size: 13px;
+
+                    &:hover {
+                        background-color: #c62828;
+                    }
+                }
+
+                .btn-cancel {
+                    padding: 8px 16px;
+                    background-color: #eee;
+                    color: #333;
+                    border: none;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    font-size: 13px;
+
+                    &:hover {
+                        background-color: #ddd;
+                    }
+                }
+            }
+        }
+
+        .docs-row td {
+            background-color: #f9f9ff;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .docs-panel {
+            padding: 12px 0;
+
+            ul {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+
+                li {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+
+                    a {
+                        color: #4a3f6b;
+                        font-weight: 500;
+                        text-decoration: none;
+
+                        &:hover {
+                            text-decoration: underline;
+                        }
+                    }
+
+                    .doc-comment {
+                        color: #888;
+                        font-size: 13px;
+                    }
+
+                    .doc-date {
+                        color: #aaa;
+                        font-size: 12px;
+                        margin-left: auto;
+                    }
+                }
+            }
+
+            p {
+                color: #999;
+                font-size: 14px;
+                margin: 0;
+            }
+        }
+    }
+}
+

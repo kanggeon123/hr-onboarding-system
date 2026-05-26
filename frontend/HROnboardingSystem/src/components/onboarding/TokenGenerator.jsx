@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import { hiringApi } from '../../services/hiringApi';
 
 export default function TokenGenerator() {
@@ -6,6 +7,7 @@ export default function TokenGenerator() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const userId = useSelector((state) => state.user.user?.userId);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -13,7 +15,7 @@ export default function TokenGenerator() {
     setError('');
     setResult(null);
     try {
-      const data = await hiringApi.generateToken(email);
+      const data = await hiringApi.generateToken(email, userId);
       setResult(data);
       setEmail('');
     } catch (err) {

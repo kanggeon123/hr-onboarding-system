@@ -5,6 +5,9 @@ public enum ApplicationStatus {
     PENDING_RECEIPT,
     PENDING_EAD,
     PENDING_REVIEW,
+    REJECTED_I20,
+    REJECTED_RECEIPT,
+    REJECTED_EAD,
     APPROVED,
     PENDING,
     REJECTED

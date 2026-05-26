@@ -43,6 +43,8 @@ spring:
           predicates:
             - Path=/api/digital-documents/**
 
+        #################################
+
         # Employee Service - EmployeeOnboardingController (/api/employees/**)
         - id: employee-onboarding-service
           uri: lb://Employee
@@ -61,11 +63,15 @@ spring:
 #          predicates:
 #            - Path=/employees/hr/**
 
+        #################################
+
         # Hiring Management Service
         - id: hiring-management-service
           uri: lb://HiringManagement
           predicates:
             - Path=/api/hr/hiring/**
+
+        #################################
 
         # Housing Service - HouseController (/houses/**)
         - id: housing-house-service

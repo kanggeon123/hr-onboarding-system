@@ -18,7 +18,7 @@ public class ApplicationWorkFlow {
     private Integer id;
 
     @Column(name = "EmployeeID", columnDefinition = "CHAR(24)", nullable = false)
-    private String employeeID;
+    private String employeeId;
 
     // for insert
     @CreationTimestamp

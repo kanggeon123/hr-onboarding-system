@@ -86,7 +86,7 @@ class OnboardingServiceTest {
     void applicationStatusTest() {
         // given
         ApplicationWorkFlow workflow = buildWorkflow("EMP-001", "Pending", "Onboarding", null);
-        when(workFlowRepository.findByEmployeeID("EMP-001")).thenReturn(Arrays.asList(workflow));
+        when(workFlowRepository.findByEmployeeId("EMP-001")).thenReturn(Arrays.asList(workflow));
 
         // when
         ApplicationWorkFlowResult result = onboardingService.getApplicationStatus("EMP-001");
@@ -124,7 +124,7 @@ class OnboardingServiceTest {
         patch.setFirstName("Updated");
 
         ApplicationWorkFlow workflow = buildWorkflow("EMP-003", "Rejected", "Onboarding", "Rejected comment");
-        when(workFlowRepository.findByEmployeeID("EMP-003")).thenReturn(Arrays.asList(workflow));
+        when(workFlowRepository.findByEmployeeId("EMP-003")).thenReturn(Arrays.asList(workflow));
 
         ResponseEntity<ApiResponse<Void>> mockResponse =
                 ResponseEntity.ok(new ApiResponse<>("ok", null));

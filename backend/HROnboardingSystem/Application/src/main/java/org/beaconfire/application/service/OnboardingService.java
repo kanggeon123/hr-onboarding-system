@@ -43,7 +43,7 @@ public class OnboardingService {
 
         // save workflow
         ApplicationWorkFlow workflow = new ApplicationWorkFlow();
-        workflow.setEmployeeID(employeeId);
+        workflow.setEmployeeId(employeeId);
         workflow.setStatus(ApplicationStatus.PENDING.name());
         workflow.setApplicationType("Onboarding");
         System.out.println(workflow);
@@ -53,11 +53,11 @@ public class OnboardingService {
     }
 
     public ApplicationWorkFlowResult getApplicationStatus(String employeeId) {
-        ApplicationWorkFlow workflow = onboardingApplicationWorkFlowRepository.findByEmployeeID(employeeId)
+        ApplicationWorkFlow workflow = onboardingApplicationWorkFlowRepository.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ApplicationNotFoundException(employeeId));
 
         return new ApplicationWorkFlowResult(
-                workflow.getEmployeeID(),
+                workflow.getEmployeeId(),
                 workflow.getStatus(),
                 workflow.getApplicationType(),
                 workflow.getComment(),
@@ -85,7 +85,7 @@ public class OnboardingService {
         );
 
         // status: Pending
-        ApplicationWorkFlow workflow = onboardingApplicationWorkFlowRepository.findByEmployeeID(employeeId)
+        ApplicationWorkFlow workflow = onboardingApplicationWorkFlowRepository.findByEmployeeId(employeeId)
                 .orElseThrow(() -> new ApplicationNotFoundException(employeeId));
         workflow.setStatus(ApplicationStatus.PENDING.name());
         onboardingApplicationWorkFlowRepository.save(workflow);

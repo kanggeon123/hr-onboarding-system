@@ -1,5 +1,5 @@
 export const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:10000';
-const AUTH_BASE_URL = 'http://localhost:8081';
+export const AUTH_BASE_URL = 'http://localhost:8081';
 
 function getAuthHeader() {
     const token = localStorage.getItem('hr_auth_token');

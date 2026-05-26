@@ -1,6 +1,7 @@
 package org.beaconfire.employee.controller;
 
 import org.beaconfire.employee.document.Employee;
+import org.beaconfire.employee.document.PersonalDocumentDoc;
 import org.beaconfire.employee.dto.ApiResponse;
 import org.beaconfire.employee.service.EmployeeOnboardingService;
 import org.springframework.http.ResponseEntity;
@@ -41,5 +42,26 @@ public class EmployeeOnboardingController {
             @RequestBody Employee employee) {
         employeeOnboardingService.patchEmployee(id, employee);
         return ResponseEntity.ok(new ApiResponse<>("Employee updated successfully", null));
+    }
+
+    @GetMapping("/employeeId/{employeeId}")
+    public Employee getEmployeeByEmployeeId(@PathVariable String employeeId) {
+        return employeeOnboardingService.getEmployeeByEmployeeId(employeeId);
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<ApiResponse<Map<String, Employee>>> getByUserId(@PathVariable String userId) {
+        Employee employee = employeeOnboardingService.getEmployeeByUserId(userId);
+        Map<String, Employee> data = new HashMap<>();
+        data.put("Employee", employee);
+        return ResponseEntity.ok(new ApiResponse<>("Employee retrieved successfully", data));
+    }
+
+    @PostMapping("/{id}/document")
+    public ResponseEntity<ApiResponse<Void>> addDocument(
+            @PathVariable String id,
+            @RequestBody PersonalDocumentDoc document) {
+        employeeOnboardingService.addDocument(id, document);
+        return ResponseEntity.ok(new ApiResponse<>("Document added successfully", null));
     }
 }

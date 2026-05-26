@@ -3,6 +3,7 @@ package org.beaconfire.application.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.beaconfire.application.document.Employee;
+import org.beaconfire.application.document.PersonalDocumentDoc;
 import org.beaconfire.application.document.VisaStatusDoc;
 import org.beaconfire.application.dto.*;
 import org.beaconfire.application.entity.ApplicationStatus;
@@ -37,13 +38,18 @@ public class ApplicationWorkFlowService {
     @Value("${rabbitmq.queue}")
     private String emailQueue;
 
-    private static final List<ApplicationStatus> TERMINAL_STATUSES =
-            Arrays.asList(ApplicationStatus.APPROVED, ApplicationStatus.REJECTED);
+    private static final List<String> TERMINAL_STATUSES =
+            Arrays.asList(
+                    ApplicationStatus.APPROVED.name(),
+                    ApplicationStatus.REJECTED.name(),
+                    ApplicationStatus.REJECTED_I20.name(),
+                    ApplicationStatus.REJECTED_RECEIPT.name(),
+                    ApplicationStatus.REJECTED_EAD.name());
 
 
     // Employee Visa Status Management
     public ApplicationWorkFlow getEmployeeVisaStatus(String employeeId) {
-        List<ApplicationWorkFlow> records = applicationWorkFlowRepository.findByEmployeeID(employeeId);
+        List<ApplicationWorkFlow> records = applicationWorkFlowRepository.findByEmployeeId(employeeId);
         if (records.isEmpty()) {
             return null;
         }
@@ -61,7 +67,7 @@ public class ApplicationWorkFlowService {
             Long days = null;
             List<DocumentDto> documents = null;
 
-            Employee emp = getEmployee(record.getEmployeeID());
+            Employee emp = getEmployee(record.getEmployeeId());
             if (emp != null) {
                 name = emp.getFirstName() + " " + emp.getLastName();
 
@@ -92,7 +98,7 @@ public class ApplicationWorkFlowService {
             }
 
             return VisaStatusDto.builder()
-                    .employeeId(record.getEmployeeID())
+                    .employeeId(record.getEmployeeId())
                     .name(name)
                     .workAuthorization(workAuth)
                     .expirationDate(expDate)
@@ -100,7 +106,7 @@ public class ApplicationWorkFlowService {
                     .documents(documents)
                     .applicationId(record.getId())
                     .applicationStatus(record.getStatus())
-                    .action(getAction(ApplicationStatus.valueOf(record.getStatus())))
+                    .action(record.getStatus())
                     .build();
         }).collect(Collectors.toList());
     }
@@ -112,7 +118,7 @@ public class ApplicationWorkFlowService {
         return records.stream().map(record -> {
             String name = null;
 
-            Employee emp = getEmployee(record.getEmployeeID());
+            Employee emp = getEmployee(record.getEmployeeId());
             if (emp != null) {
                 name = emp.getFirstName() + " " + emp.getLastName();
             }
@@ -129,16 +135,16 @@ public class ApplicationWorkFlowService {
 
     // application
     public ApplicationWorkFlow createApplication(String employeeId, String applicationType, ApplicationStatus status) {
-        List<ApplicationWorkFlow> existing = applicationWorkFlowRepository.findByEmployeeID(employeeId);
+        List<ApplicationWorkFlow> existing = applicationWorkFlowRepository.findByEmployeeId(employeeId);
         boolean hasActive = existing.stream()
                 .filter(r -> r.getApplicationType().equals(applicationType))
-                .anyMatch(r -> ApplicationStatus.valueOf(r.getStatus()) != ApplicationStatus.APPROVED && ApplicationStatus.valueOf(r.getStatus()) != ApplicationStatus.REJECTED);
+                .anyMatch(r -> ApplicationStatus.valueOf(r.getStatus()) != ApplicationStatus.APPROVED);
         if (hasActive) {
             throw new RuntimeException("Employee already has an active " + applicationType + " application");
         }
 
         ApplicationWorkFlow workflow = new ApplicationWorkFlow();
-        workflow.setEmployeeID(employeeId);
+        workflow.setEmployeeId(employeeId);
         workflow.setApplicationType(applicationType);
         workflow.setStatus(status.name());
         return applicationWorkFlowRepository.save(workflow);
@@ -166,13 +172,18 @@ public class ApplicationWorkFlowService {
                     + record.getApplicationType());
         }
 
-        if (!record.getEmployeeID().equals(employeeId)) {
+        if (!record.getEmployeeId().equals(employeeId)) {
             throw new RuntimeException("Application does not belong to this employee");
         }
 
         // upload
         // TODO: change to Employee Service for upload
         String fileUrl = s3Service.uploadFile(file);
+        PersonalDocumentDoc doc = new PersonalDocumentDoc();
+        doc.setPath(fileUrl);
+        doc.setTitle(file.getOriginalFilename());
+        doc.setCreateDate(new Date());
+        employeeClient.addDocument(employeeId, doc);
 
         // update
         ApplicationStatus nextStatus = getNextStatus(ApplicationStatus.valueOf(record.getStatus()));
@@ -202,9 +213,7 @@ public class ApplicationWorkFlowService {
     // helper
     private Employee getEmployee(String employeeId) {
         try {
-            Employee emp = employeeClient.getEmployee(employeeId)
-                    .getData().get("Employee");
-            return emp;
+            return employeeClient.getEmployeeByEmployeeId(employeeId);
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -222,6 +231,9 @@ public class ApplicationWorkFlowService {
                 return "REJECT";
             case APPROVED:
             case REJECTED:
+            case REJECTED_I20:
+            case REJECTED_RECEIPT:
+            case REJECTED_EAD:
                 return "NONE";
             default:
                 return "NONE";
@@ -235,13 +247,16 @@ public class ApplicationWorkFlowService {
     private ApplicationStatus getNextStatus(ApplicationStatus current) {
         switch (current) {
             case PENDING_I20:
+            case REJECTED_I20:
                 return ApplicationStatus.PENDING_RECEIPT;
             case PENDING_RECEIPT:
+            case REJECTED_RECEIPT:
                 return ApplicationStatus.PENDING_EAD;
             case PENDING_EAD:
+            case REJECTED_EAD:
                 return ApplicationStatus.PENDING_REVIEW;
             default:
-                throw new RuntimeException("Cannot advance from status: " + current.name());
+                return current;
         }
     }
 }

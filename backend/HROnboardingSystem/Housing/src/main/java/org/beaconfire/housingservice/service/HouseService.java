@@ -1,11 +1,12 @@
 package org.beaconfire.housingservice.service;
 
-import org.beaconfire.housingservice.document.EmployeeDocument;
+import org.beaconfire.housingservice.document.Employee;
+import org.beaconfire.housingservice.document.Employee;
 import org.beaconfire.housingservice.dto.*;
 import org.beaconfire.housingservice.entity.Facility;
 import org.beaconfire.housingservice.entity.House;
 import org.beaconfire.housingservice.entity.Landlord;
-import org.beaconfire.housingservice.repository.EmployeeMongoRepository;
+import org.beaconfire.housingservice.feign.EmployeeClient;
 import org.beaconfire.housingservice.repository.FacilityRepository;
 import org.beaconfire.housingservice.repository.HouseRepository;
 import org.beaconfire.housingservice.repository.LandlordRepository;
@@ -28,8 +29,8 @@ public class HouseService {
     private final HouseRepository houseRepository;
     private final FacilityRepository facilityRepository;
     private final LandlordRepository landlordRepository;
-    private final EmployeeMongoRepository employeeMongoRepository;
     private final RestTemplate restTemplate;
+    private final EmployeeClient employeeClient;
 
     @Value("${services.employee.url}")
     private String employeeServiceUrl;
@@ -38,12 +39,12 @@ public class HouseService {
                         FacilityRepository facilityRepository,
                         LandlordRepository landlordRepository,
                         RestTemplate restTemplate,
-                        EmployeeMongoRepository employeeMongoRepository) {
+                        EmployeeClient employeeClient) {
         this.houseRepository = houseRepository;
         this.facilityRepository = facilityRepository;
         this.landlordRepository = landlordRepository;
-        this.employeeMongoRepository = employeeMongoRepository;
         this.restTemplate = restTemplate;
+        this.employeeClient = employeeClient;
     }
 
     @Transactional(readOnly = true)
@@ -70,7 +71,8 @@ public class HouseService {
                 .houseId(house.getId())
                 .address(house.getAddress())
                 .maxOccupant(house.getMaxOccupant())
-                .landlordFullName(house.getLandlord().getFirstName() + " " + house.getLandlord().getLastName())
+                .landlordFullName(
+                        house.getLandlord().getFirstName() + " " + house.getLandlord().getLastName())
                 .landlordPhone(house.getLandlord().getCellPhone())
                 .landlordEmail(house.getLandlord().getEmail())
                 .facilities(facilityResponses)
@@ -84,7 +86,7 @@ public class HouseService {
                 .orElseThrow(() -> new RuntimeException("House not found with id: " + houseId));
 
         ResponseEntity<ResidentResponse[]> response = restTemplate.getForEntity(
-                employeeServiceUrl + "/employees/house/" + houseId,
+                employeeServiceUrl + "/employees/housing/house/" + houseId,
                 ResidentResponse[].class
         );
 
@@ -139,14 +141,12 @@ public class HouseService {
 
     public HouseDetailResponse getMyHouse(String userID) {
         // Step 1: find the employee in MongoDB by userId
-        EmployeeDocument employee = employeeMongoRepository.findByUserId(userID)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Employee not found with userId: " + userID
-                ));
+        Employee employee = employeeClient.getEmployeeByUserId(userID).getBody();
+
+        System.out.println(employee);
 
         // Step 2: validate that a house has been assigned
-        String houseIdStr = employee.getHouseID();
+        String houseIdStr = employee.getHouseId();
         if (houseIdStr == null || houseIdStr.isBlank()) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
@@ -165,23 +165,33 @@ public class HouseService {
 
     @Transactional
     public HouseDetailResponse createHouse(CreateHouseRequest request) {
-        Landlord landlord = Landlord.builder()
-                .firstName(request.getLandlordFirstName())
-                .lastName(request.getLandlordLastName())
-                .email(request.getLandlordEmail())
-                .cellPhone(request.getLandlordPhone())
+        Landlord landlord = landlordRepository.findByEmail(request.getLandlordEmail())
+                .orElseGet(() -> landlordRepository.save(
+                        Landlord.builder()
+                                .firstName(request.getLandlordFirstName())
+                                .lastName(request.getLandlordLastName())
+                                .email(request.getLandlordEmail())
+                                .cellPhone(request.getLandlordPhone())
+                                .build()
+                ));
+
+        House savedHouse = houseRepository.save(
+                House.builder()
+                        .landlord(landlord)
+                        .address(request.getAddress())
+                        .maxOccupant(request.getMaxOccupant())
+                        .build()
+        );
+
+        return HouseDetailResponse.builder()
+                .houseId(savedHouse.getId())
+                .address(savedHouse.getAddress())
+                .maxOccupant(savedHouse.getMaxOccupant())
+                .landlordFullName(landlord.getFirstName() + " " + landlord.getLastName())
+                .landlordPhone(landlord.getCellPhone())
+                .landlordEmail(landlord.getEmail())
+                .facilities(Collections.emptyList())
+                .residents(Collections.emptyList())
                 .build();
-
-        Landlord savedLandlord = landlordRepository.save(landlord);
-
-        House house = House.builder()
-                .landlord(savedLandlord)
-                .address(request.getAddress())
-                .maxOccupant(request.getMaxOccupant())
-                .build();
-
-        House savedHouse = houseRepository.save(house);
-
-        return getHouseDetail(savedHouse.getId());
     }
 }

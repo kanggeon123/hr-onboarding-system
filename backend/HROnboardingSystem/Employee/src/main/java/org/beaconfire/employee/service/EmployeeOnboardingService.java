@@ -1,9 +1,12 @@
 package org.beaconfire.employee.service;
 
 import org.beaconfire.employee.document.Employee;
+import org.beaconfire.employee.document.PersonalDocumentDoc;
 import org.beaconfire.employee.exception.EmployeeNotFoundException;
 import org.beaconfire.employee.repository.EmployeeOnboardingRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
 
 @Service
 public class EmployeeOnboardingService {
@@ -54,6 +57,28 @@ public class EmployeeOnboardingService {
         if (patch.getPersonalDocument() != null) existing.setPersonalDocument(patch.getPersonalDocument());
 
         employeeOnboardingRepository.save(existing);
+    }
+
+
+    public Employee getEmployeeByEmployeeId(String employeeId) {
+        return employeeOnboardingRepository.findById(employeeId)
+                .orElseThrow(() -> new RuntimeException("Employee not found for employeeId: " + employeeId));
+    }
+
+    public Employee getEmployeeByUserId(String userId) {
+        return employeeOnboardingRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("Employee not found for userId: " + userId));
+    }
+
+    public void addDocument(String employeeId, PersonalDocumentDoc document) {
+        Employee employee = employeeOnboardingRepository.findById(employeeId)
+                .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
+
+        if (employee.getPersonalDocument() == null) {
+            employee.setPersonalDocument(new ArrayList<>());
+        }
+        employee.getPersonalDocument().add(document);
+        employeeOnboardingRepository.save(employee);
     }
 }
 
