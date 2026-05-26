@@ -1,7 +1,12 @@
-const API_BASE_URL = import.meta.env.VITE_HOUSING_SERVICE_URL || 'http://localhost:10000';
+const API_BASE_URL =
+  import.meta.env.VITE_HOUSING_SERVICE_URL || "http://localhost:10000";
+const EMPLOYEE_API_BASE_URL = "http://localhost:10000";
 
 function getAuthHeaders() {
-  const token = localStorage.getItem("hr_auth_token") || localStorage.getItem("token") || localStorage.getItem("jwt");
+  const token =
+    localStorage.getItem("hr_auth_token") ||
+    localStorage.getItem("token") ||
+    localStorage.getItem("jwt");
 
   return {
     "Content-Type": "application/json",
@@ -31,9 +36,12 @@ async function handleResponse(response) {
 }
 
 export async function getMyHouse(userID) {
-  const response = await fetch(`${API_BASE_URL}/houses/my-house?UserID=${userID}`, {
-    headers: getAuthHeaders(),
-  });
+  const response = await fetch(
+    `${API_BASE_URL}/houses/my-house?UserID=${userID}`,
+    {
+      headers: getAuthHeaders(),
+    },
+  );
 
   return handleResponse(response);
 }
@@ -156,6 +164,18 @@ export async function updateReportStatus(reportId, status) {
     headers: getAuthHeaders(),
     body: JSON.stringify({ status }),
   });
+
+  return handleResponse(response);
+}
+
+export async function assignEmployeeToHouse(employeeId, houseId) {
+  const response = await fetch(
+    `${EMPLOYEE_API_BASE_URL}/employees/${employeeId}/house/${houseId}`,
+    {
+      method: "PATCH",
+      headers: getAuthHeaders(),
+    },
+  );
 
   return handleResponse(response);
 }
