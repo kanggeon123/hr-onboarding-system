@@ -1,7 +1,7 @@
-const EMPLOYEE_API_BASE_URL = "http://localhost:8084";
+const EMPLOYEE_API_BASE_URL = "http://localhost:10000";
 
 export async function getAllEmployees() {
-  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees`);
+  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/housing`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch employees");
@@ -22,8 +22,8 @@ export async function searchEmployees(keyword) {
   return response.json();
 }
 
-export async function getEmployeeById(employeeId) {
-  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/${employeeId}`);
+export async function getEmployeeByUserId(userId) {
+  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/${userId}`);
 
   if (!response.ok) {
     throw new Error("Failed to fetch employee detail");
@@ -32,7 +32,7 @@ export async function getEmployeeById(employeeId) {
   return response.json();
 }
 
-export async function getEmployeeDocuments(employeeId) {
+export async function getEmployeeDocuments(userId) {
   const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/${employeeId}/documents`);
 
   if (!response.ok) {

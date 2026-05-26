@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
-  getEmployeeById,
+  getEmployeeByUserId,
   updateEmployee,
   getEmployeeDocuments,
 } from "../../services/employeeService";
@@ -36,7 +36,7 @@ function EmployeePersonalInformation() {
       setError("");
       setSuccessMessage("");
 
-      const data = await getEmployeeById(employeeId);
+      const data = await getEmployeeByUserId(employeeId);
 
       setEmployee(data);
       setProfile(buildProfile(data));
