@@ -28,14 +28,14 @@ function EditField({ label, value, onChange, type = 'text' }) {
   );
 }
 
-/* ── Section card with edit button ───────────── */
+/* ── Section card with optional edit button ──── */
 function Section({ title, editing, onEdit, onSave, onCancel, saving, sectionError, children }) {
   return (
     <div className="section-card">
       <div className="section-header">
         <h2 className="section-title">{title}</h2>
         {!editing ? (
-          <button className="btn-edit" onClick={onEdit}>Edit</button>
+          onEdit && <button className="btn-edit" onClick={onEdit}>Edit</button>
         ) : (
           <div className="section-actions">
             <button className="btn-cancel" onClick={onCancel} disabled={saving}>
@@ -53,6 +53,94 @@ function Section({ title, editing, onEdit, onSave, onCancel, saving, sectionErro
   );
 }
 
+/* ── Detect file type from URL ────────────────── */
+const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg']);
+const PDF_EXTS   = new Set(['pdf']);
+
+function getFileExt(url) {
+  if (!url) return '';
+  try {
+    const path = url.split('?')[0];                 // strip query string
+    const filename = decodeURIComponent(path).split('/').pop(); // last path segment
+    return filename.split('.').pop().toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+/* ── Document preview modal ───────────────────── */
+function DocPreviewModal({ doc, onClose }) {
+  const ext     = getFileExt(doc.path);
+  const isImage = IMAGE_EXTS.has(ext);
+  const isPdf   = PDF_EXTS.has(ext);
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-container" onClick={(e) => e.stopPropagation()}>
+        {/* Header */}
+        <div className="modal-header">
+          <h3 className="modal-title">{doc.title}</h3>
+          <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
+        </div>
+
+        {/* Optional comment / date strip */}
+        {(doc.comment || doc.createDate) && (
+          <div className="modal-meta">
+            {doc.comment   && <span className="modal-comment">{doc.comment}</span>}
+            {doc.createDate && <span className="modal-date">{doc.createDate}</span>}
+          </div>
+        )}
+
+        {/* Preview body */}
+        <div className="modal-body">
+          {isImage ? (
+            <img
+              src={doc.path}
+              alt={doc.title}
+              className="modal-img"
+            />
+          ) : isPdf ? (
+            <iframe
+              src={doc.path}
+              className="modal-iframe"
+              title={doc.title}
+            />
+          ) : (
+            <div className="modal-unsupported">
+              <p>Preview not available for this file type.</p>
+              {doc.path && (
+                <a
+                  href={doc.path}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-download"
+                >
+                  Open to view
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Footer: download button */}
+        {doc.path && (
+          <div className="modal-footer">
+            <a
+              href={doc.path}
+              download
+              target="_blank"
+              rel="noreferrer"
+              className="btn-download"
+            >
+              Download
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ── Main page ────────────────────────────────── */
 const PersonalInformationPage = () => {
   const { user } = useSelector((state) => state.user);
@@ -66,12 +154,27 @@ const PersonalInformationPage = () => {
   const [saving, setSaving] = useState(false);
   const [sectionError, setSectionError] = useState('');
 
+  // Documents state
+  const [docs, setDocs] = useState([]);
+  const [docsLoading, setDocsLoading] = useState(true);
+  const [previewDoc, setPreviewDoc] = useState(null);
+
   useEffect(() => {
     if (!user?.userId) return;
     getEmployeeByUserId(user.userId)
       .then((data) => setEmployee(data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
+  }, [user?.userId]);
+
+  useEffect(() => {
+    if (!user?.userId) return;
+    getEmployeeDocumentsByUserId(user.userId)
+      .then((data) => {
+        setDocs(Array.isArray(data) ? data : []);
+      })
+      .catch(() => setDocs([]))
+      .finally(() => setDocsLoading(false));
   }, [user?.userId]);
 
   if (loading) return <div className="page-content"><p className="pi-loading">Loading personal information…</p></div>;
@@ -466,6 +569,39 @@ const PersonalInformationPage = () => {
           )}
         </div>
       </Section>
+      {/* ── Personal Documents ── */}
+      <Section title="Personal Documents">
+        {docsLoading ? (
+          <p className="pi-loading">Loading documents…</p>
+        ) : docs.length > 0 ? (
+          <ul className="doc-list">
+            {docs.map((doc, idx) => (
+              <li key={`${doc.title}-${idx}`} className="doc-row">
+                <div className="doc-info">
+                  <span className="doc-title">{doc.title}</span>
+                  {doc.createDate && (
+                    <span className="doc-date">{doc.createDate}</span>
+                  )}
+                </div>
+                <button
+                  className="doc-preview-btn"
+                  onClick={() => setPreviewDoc(doc)}
+                  aria-label={`Preview ${doc.title}`}
+                >
+                  +
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="pi-empty">No documents on file.</p>
+        )}
+      </Section>
+
+      {/* ── Document preview modal ── */}
+      {previewDoc && (
+        <DocPreviewModal doc={previewDoc} onClose={() => setPreviewDoc(null)} />
+      )}
     </div>
   );
 };

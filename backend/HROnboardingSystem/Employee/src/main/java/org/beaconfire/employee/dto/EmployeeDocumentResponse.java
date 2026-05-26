@@ -14,7 +14,6 @@ public class EmployeeDocumentResponse {
     private String id;
     private String title;
     private String comment;
-    private String previewUrl;
-    private String downloadUrl;
+    private String path;
     private String createDate;
 }

@@ -116,15 +116,14 @@ public class EmployeeHousingService {
     }
 
     private EmployeeDocumentResponse mapToEmployeeDocumentResponse(PersonalDocumentDoc document) {
-        String previewUrl = s3Service.generatePreviewURL(document.getPath());
-        String downloadUrl = s3Service.generateDownloadURL(document.getPath(), document.getTitle());
+        // String previewUrl = s3Service.generatePreviewURL(document.getPath());
+        // String downloadUrl = s3Service.generateDownloadURL(document.getPath(), document.getTitle());
 
         return new EmployeeDocumentResponse(
                 document.getId(),
                 document.getTitle(),
                 document.getComment(),
-                previewUrl,
-                downloadUrl,
+                document.getPath(),
                 document.getCreateDate().toString()
         );
     }

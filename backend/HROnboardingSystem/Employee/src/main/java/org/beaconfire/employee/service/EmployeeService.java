@@ -144,15 +144,16 @@ public class EmployeeService {
     }
 
     private EmployeeDocumentResponse mapToDocumentResponse(PersonalDocumentDoc doc) {
-        String previewUrl  = doc.getPath() != null ? s3Service.generatePreviewURL(doc.getPath())                  : null;
-        String downloadUrl = doc.getPath() != null ? s3Service.generateDownloadURL(doc.getPath(), doc.getTitle()) : null;
+        // String previewUrl  = doc.getPath() != null ? s3Service.generatePreviewURL(doc.getPath())                  : null;
+        // String downloadUrl = doc.getPath() != null ? s3Service.generateDownloadURL(doc.getPath(), doc.getTitle()) : null;
 
         return new EmployeeDocumentResponse(
                 doc.getId(),
                 doc.getTitle(),
                 doc.getComment(),
-                previewUrl,
-                downloadUrl,
+                doc.getPath(),
+                // previewUrl,
+                // downloadUrl,
                 doc.getCreateDate().toString()
         );
     }
