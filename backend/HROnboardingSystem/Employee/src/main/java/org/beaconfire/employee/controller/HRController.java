@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/hr/employees")
+@RequestMapping("/employees/hr")
 public class HRController {
 
     private final EmployeeService employeeService;

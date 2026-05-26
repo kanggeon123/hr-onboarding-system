@@ -22,6 +22,7 @@ public class OnboardingController {
 
     @PostMapping("/submit")
     public ResponseEntity<ApiResponse<Map<String, String>>> submit(@RequestBody Employee employee) {
+        System.out.println(employee);
         String employeeId = onboardingService.submitOnboarding(employee);
         Map<String, String> data = new HashMap<>();
         data.put("EmployeeID", employeeId);

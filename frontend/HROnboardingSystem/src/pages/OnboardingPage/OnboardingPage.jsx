@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { validateOnboarding } from '../../utils/validateOnboarding';
+import { updatePersonalInfo } from '../../store/onboardingSlice/onboarding.slice';
 
 import PersonalInfoSection from '../../components/onboarding/PersonalInfoSection/PersonalInfoSection';
 import AvatarSection from '../../components/onboarding/AvatarSection/AvatarSection';
@@ -18,8 +19,17 @@ import './OnboardingPage.css';
 
 export default function OnboardingPage() {
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const onboarding = useSelector(s => s.onboarding);
+    const userId = useSelector(s => s.user.user?.userId);
     const [errors, setErrors] = useState({});
+
+    // Seed userId into the onboarding form on mount
+    useEffect(() => {
+        if (userId) {
+            dispatch(updatePersonalInfo({ field: 'userId', value: userId }));
+        }
+    }, [userId, dispatch]);
 
     function handleContinue() {
         const validationErrors = validateOnboarding(onboarding);

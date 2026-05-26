@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.beaconfire.employee.document.AddressDoc;
 import org.beaconfire.employee.document.ContactDoc;
+import org.beaconfire.employee.document.PersonalDocumentDoc;
 import org.beaconfire.employee.document.VisaStatusDoc;
 
 import java.util.Date;
@@ -43,4 +44,5 @@ public class EmployeeProfileResponse {
     private List<ContactDoc>   contacts;
     private List<AddressDoc>   addresses;
     private List<VisaStatusDoc> visaStatuses;
+    private List<PersonalDocumentDoc> personalDocument;
 }

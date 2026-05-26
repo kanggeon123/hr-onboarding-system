@@ -28,7 +28,7 @@ public class EmployeeHousingService {
     }
 
     public List<Employee> getAllEmployees() {
-        return employeeHousingRepository.findAll();
+        return employeeHousingRepository.findAllByOrderByUserIdAsc();
     }
 
     public Employee getEmployeeById(String id) {
@@ -58,8 +58,8 @@ public class EmployeeHousingService {
         existingEmployee.setCellPhone(employee.getCellPhone());
         existingEmployee.setAlternatePhone(employee.getAlternatePhone());
         existingEmployee.setGender(employee.getGender());
-        existingEmployee.setSSN(employee.getSSN());
-        existingEmployee.setDOB(employee.getDOB());
+        existingEmployee.setSsn(employee.getSsn());
+        existingEmployee.setDob(employee.getDob());
         existingEmployee.setStartDate(employee.getStartDate());
         existingEmployee.setEndDate(employee.getEndDate());
         existingEmployee.setDriverLicense(employee.getDriverLicense());
@@ -120,7 +120,7 @@ public class EmployeeHousingService {
         String downloadUrl = s3Service.generateDownloadURL(document.getPath(), document.getTitle());
 
         return new EmployeeDocumentResponse(
-                document.getID(),
+                document.getId(),
                 document.getTitle(),
                 document.getComment(),
                 previewUrl,

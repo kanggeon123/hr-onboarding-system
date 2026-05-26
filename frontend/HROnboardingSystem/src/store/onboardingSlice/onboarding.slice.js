@@ -14,6 +14,7 @@ const onboardingSlice = createSlice({
     name: 'onboarding',
     initialState: {
         // Employee fields
+        userId: '',
         firstName: '',
         lastName: '',
         middleName: '',
@@ -105,6 +106,7 @@ const onboardingSlice = createSlice({
                 return s.includes('T') ? s.split('T')[0] : s;
             };
             // Scalar fields
+            state.userId = emp.userId || '';
             state.firstName = emp.firstName || '';
             state.lastName = emp.lastName || '';
             state.middleName = emp.middleName || '';
@@ -146,6 +148,7 @@ const onboardingSlice = createSlice({
         },
         resetOnboarding() {
             return {
+                userId: '',
                 firstName: '', lastName: '', middleName: '', preferredName: '',
                 email: '', cellPhone: '', alternatePhone: '',
                 ssn: '', dob: '', gender: '',

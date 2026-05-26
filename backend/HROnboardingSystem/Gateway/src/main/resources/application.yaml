@@ -55,11 +55,11 @@ spring:
           predicates:
             - Path=/employees/**
 
-        # Employee Service - HRController (/hr/employees/**)
-        - id: employee-hr-service
-          uri: lb://Employee
-          predicates:
-            - Path=/hr/employees/**
+#        # Employee Service - HRController (/hr/employees/**)
+#        - id: employee-hr-service
+#          uri: lb://Employee
+#          predicates:
+#            - Path=/employees/hr/**
 
         # Hiring Management Service
         - id: hiring-management-service

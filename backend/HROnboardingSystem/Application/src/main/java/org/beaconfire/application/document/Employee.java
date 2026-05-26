@@ -1,6 +1,10 @@
-package org.beaconfire.employee.document;
+package org.beaconfire.application.document;
 
 import lombok.Data;
+import org.beaconfire.application.document.AddressDoc;
+import org.beaconfire.application.document.ContactDoc;
+import org.beaconfire.application.document.PersonalDocumentDoc;
+import org.beaconfire.application.document.VisaStatusDoc;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;

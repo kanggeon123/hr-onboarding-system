@@ -2,19 +2,26 @@ package org.beaconfire.employee.document;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import lombok.Data;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 @Data
-@JsonAutoDetect(
-        fieldVisibility = JsonAutoDetect.Visibility.ANY,
-        getterVisibility = JsonAutoDetect.Visibility.NONE,
-        setterVisibility = JsonAutoDetect.Visibility.NONE,
-        isGetterVisibility = JsonAutoDetect.Visibility.NONE
-)
 public class AddressDoc {
-    private String ID;
-    private String AddressLine1;
-    private String AddressLine2;
-    private String City;
-    private String State;
-    private String ZipCode;
+
+    @Field("ID")
+    private String id;
+
+    @Field("AddressLine1")
+    private String addressLine1;
+
+    @Field("AddressLine2")
+    private String addressLine2;
+
+    @Field("City")
+    private String city;
+
+    @Field("State")
+    private String state;
+
+    @Field("ZipCode")
+    private String zipCode;
 }

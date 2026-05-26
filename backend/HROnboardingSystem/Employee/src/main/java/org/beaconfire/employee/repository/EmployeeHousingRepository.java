@@ -8,6 +8,8 @@ import java.util.Optional;
 
 public interface EmployeeHousingRepository extends MongoRepository<Employee, String> {
 
+    List<Employee> findAllByOrderByUserIdAsc();
+
     List<Employee> findByHouseId(String houseId);
 
     List<Employee> findByHouseIdAndIdNot(String houseId, String id);

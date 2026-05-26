@@ -18,16 +18,21 @@ public class EmployeeController {
         this.employeeService = employeeService;
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{userId}")
     public EmployeeProfileResponse getEmployeeByUserId(@PathVariable String userId) {
         return employeeService.getEmployeeProfile(userId);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{userId}")
     public EmployeeProfileResponse updateEmployeeProfile(
-            @PathVariable String id,
+            @PathVariable String userId,
             @RequestBody UpdateEmployeeProfileRequest request) {
-        return employeeService.updateEmployeeProfile(id, request);
+        return employeeService.updateEmployeeProfile(userId, request);
+    }
+
+    @GetMapping("/employee/{employeeId}")
+    public EmployeeProfileResponse getEmployeeById(@PathVariable String employeeId) {
+        return employeeService.getEmployeeProfileById(employeeId);
     }
 
     @GetMapping("/{id}/documents")

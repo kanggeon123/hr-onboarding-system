@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import {
   getAllEmployees,
   searchEmployees,
@@ -6,12 +7,16 @@ import {
   getEmployeeById,
   updateEmployee,
 } from "../../../services/employeeService";
+import { isHr } from "../../../constants/auth";
 
 import "./EmployeeProfiles.scss";
 
 const ITEMS_PER_PAGE = 5;
 
 function EmployeeProfiles() {
+  const currentUser = useSelector((state) => state.user.user);
+  const readOnly = isHr(currentUser?.roles ?? []);
+
   const [employees, setEmployees] = useState([]);
   const [keyword, setKeyword] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -102,7 +107,12 @@ function EmployeeProfiles() {
 
   function getVisaStatusList(employee) {
     if (!employee) return [];
-    const visaStatus = employee.VisaStatus || employee.visaStatus;
+    // API returns visaStatuses (plural); fall back to legacy field names
+    const visaStatus =
+      employee.visaStatuses ||
+      employee.VisaStatuses ||
+      employee.VisaStatus ||
+      employee.visaStatus;
     if (!visaStatus) return [];
     if (Array.isArray(visaStatus)) return visaStatus;
     if (typeof visaStatus === "object") return [visaStatus];
@@ -172,9 +182,12 @@ function EmployeeProfiles() {
       emergencyContacts: [
         ...prev.emergencyContacts,
         {
+          firstName: "",
+          lastName: "",
           fullName: "",
           phone: "",
-          address: "",
+          email: "",
+          relationship: "",
         },
       ],
     }));
@@ -187,60 +200,70 @@ function EmployeeProfiles() {
     }));
   }
 
-  function maskSsn(ssn) {
-    if (!ssn) return "N/A";
-
-    const cleanSsn = String(ssn);
-    const lastFour = cleanSsn.slice(-4);
-
-    return `***-**-${lastFour}`;
+  // Convert an ISO date string to YYYY-MM-DD format required by <input type="date">
+  function toDateInputValue(dateStr) {
+    if (!dateStr) return "";
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toISOString().slice(0, 10);
   }
 
   function buildPersonalInfoForm(employee) {
+    // Extract primary address (index 0) and secondary address (index 1) from the addresses array
+    const addresses = Array.isArray(employee.addresses) ? employee.addresses : [];
+    const primaryAddr = addresses[0] || {};
+    const secondaryAddr = addresses[1] || {};
+
+    // Filter contacts of type "Emergency" and normalise field names for the form
+    const allContacts = Array.isArray(employee.contacts) ? employee.contacts : [];
+    const emergencyContacts = allContacts
+      .filter((c) => (c.type || c.Type || "").toLowerCase() === "emergency")
+      .map((c) => ({
+        firstName: c.firstName || "",
+        lastName: c.lastName || "",
+        fullName: c.fullName || `${c.firstName || ""} ${c.lastName || ""}`.trim(),
+        phone: c.phone || c.cellPhone || c.alternatePhone || "",
+        email: c.email || "",
+        relationship: c.relationship || "",
+      }));
+
     return {
-      legalName: employee.legalName || employee.fullName || employee.name || "",
       firstName: employee.firstName || "",
+      middleName: employee.middleName || "",
       lastName: employee.lastName || "",
       preferredName: employee.preferredName || "",
-      avatar: employee.avatar || employee.avatarUrl || "",
 
-      dateOfBirth: employee.dateOfBirth || "",
+      dateOfBirth: toDateInputValue(employee.dateOfBirth),
       gender: employee.gender || "",
-      ssn: employee.ssn || "",
+      // API returns ssnLastFour; fall back to legacy ssn field
+      ssn: employee.ssn || employee.ssnLastFour || "",
 
-      primaryAddressLine1:
-        employee.primaryAddressLine1 || employee.addressLine1 || "",
-      primaryAddressLine2:
-        employee.primaryAddressLine2 || employee.addressLine2 || "",
-      primaryCity: employee.primaryCity || employee.city || "",
-      primaryState: employee.primaryState || employee.state || "",
-      primaryZip: employee.primaryZip || employee.zipCode || "",
+      driverLicense: employee.driverLicense || "",
+      driverLicenseExpiration: toDateInputValue(employee.driverLicenseExpiration),
 
-      secondaryAddressLine1: employee.secondaryAddressLine1 || "",
-      secondaryAddressLine2: employee.secondaryAddressLine2 || "",
-      secondaryCity: employee.secondaryCity || "",
-      secondaryState: employee.secondaryState || "",
-      secondaryZip: employee.secondaryZip || "",
+      // Address fields unpacked from the addresses array
+      primaryAddressLine1: primaryAddr.addressLine1 || primaryAddr.AddressLine1 || "",
+      primaryAddressLine2: primaryAddr.addressLine2 || primaryAddr.AddressLine2 || "",
+      primaryCity: primaryAddr.city || primaryAddr.City || "",
+      primaryState: primaryAddr.state || primaryAddr.State || "",
+      primaryZip: primaryAddr.zipCode || primaryAddr.ZipCode || "",
+
+      secondaryAddressLine1: secondaryAddr.addressLine1 || secondaryAddr.AddressLine1 || "",
+      secondaryAddressLine2: secondaryAddr.addressLine2 || secondaryAddr.AddressLine2 || "",
+      secondaryCity: secondaryAddr.city || secondaryAddr.City || "",
+      secondaryState: secondaryAddr.state || secondaryAddr.State || "",
+      secondaryZip: secondaryAddr.zipCode || secondaryAddr.ZipCode || "",
 
       personalEmail: employee.personalEmail || employee.email || "",
-      workEmail: employee.workEmail || "",
       cellPhone: employee.cellPhone || employee.phone || "",
-      workPhone: employee.workPhone || "",
+      alternatePhone: employee.alternatePhone || "",
 
-      workAuthorization:
-        employee.workAuthorization || employee.visaStatus || "",
-      workAuthorizationStartDate: employee.workAuthorizationStartDate || "",
-      workAuthorizationEndDate: employee.workAuthorizationEndDate || "",
-      employmentStartDate:
-        employee.employmentStartDate ||
-        employee.startingDate ||
-        employee.startDate ||
-        "",
-      employmentEndDate: employee.employmentEndDate || "",
+      employmentStartDate: toDateInputValue(
+        employee.employmentStartDate || employee.startingDate || employee.startDate
+      ),
+      employmentEndDate: toDateInputValue(employee.employmentEndDate),
 
-      emergencyContacts: Array.isArray(employee.emergencyContacts)
-        ? employee.emergencyContacts
-        : [],
+      emergencyContacts,
     };
   }
 
@@ -258,8 +281,6 @@ function EmployeeProfiles() {
       setSuccessMessage("");
 
       const data = await getEmployeeById(employeeId);
-
-      console.log(data);
 
       setSelectedEmployee(data);
       setPersonalInfoForm(buildPersonalInfoForm(data));
@@ -406,7 +427,7 @@ function EmployeeProfiles() {
 
                   <div className="employee-card-info">
                     <span>SSN</span>
-                    <strong>{maskSsn(employee.SSN || employee.Ssn || employee.ssn)}</strong>
+                    <strong>{showLastFourSsn(employee.SSN || employee.Ssn || employee.ssn)}</strong>
                   </div>
 
                   <div className="employee-card-info">
@@ -467,7 +488,7 @@ function EmployeeProfiles() {
               <div>
                 <h2>Personal Information</h2>
                 <p>
-                  Editing {personalInfoForm.firstName}{" "}
+                  {readOnly ? "Viewing" : "Editing"} {personalInfoForm.firstName}{" "}
                   {personalInfoForm.lastName}
                 </p>
               </div>
@@ -489,93 +510,95 @@ function EmployeeProfiles() {
   <div className="form-section">
     <h3>Name Section</h3>
 
-    <div className="name-section-layout">
-      <div className="avatar-preview">
-        {personalInfoForm.avatar ? (
-          <img src={personalInfoForm.avatar} alt="Employee avatar" />
-        ) : (
-          <span>
-            {(personalInfoForm.legalName || personalInfoForm.firstName || "E")
-              .charAt(0)
-              .toUpperCase()}
-          </span>
-        )}
-      </div>
+    <div className="form-grid">
+      <label>
+        First Name
+        <input
+          type="text"
+          name="firstName"
+          value={personalInfoForm.firstName}
+          onChange={handlePersonalInfoChange}
+          disabled={readOnly}
+        />
+      </label>
 
-      <div className="form-grid">
-        <label>
-          Legal Name
-          <input
-            type="text"
-            name="legalName"
-            value={personalInfoForm.legalName}
-            onChange={handlePersonalInfoChange}
-          />
-        </label>
+      <label>
+        Middle Name
+        <input
+          type="text"
+          name="middleName"
+          value={personalInfoForm.middleName}
+          onChange={handlePersonalInfoChange}
+          disabled={readOnly}
+        />
+      </label>
 
-        <label>
-          Preferred Name
-          <input
-            type="text"
-            name="preferredName"
-            value={personalInfoForm.preferredName}
-            onChange={handlePersonalInfoChange}
-          />
-        </label>
+      <label>
+        Last Name
+        <input
+          type="text"
+          name="lastName"
+          value={personalInfoForm.lastName}
+          onChange={handlePersonalInfoChange}
+          disabled={readOnly}
+        />
+      </label>
 
-        <label>
-          Avatar URL
-          <input
-            type="text"
-            name="avatar"
-            value={personalInfoForm.avatar}
-            onChange={handlePersonalInfoChange}
-          />
-        </label>
+      <label>
+        Preferred Name
+        <input
+          type="text"
+          name="preferredName"
+          value={personalInfoForm.preferredName}
+          onChange={handlePersonalInfoChange}
+          disabled={readOnly}
+        />
+      </label>
 
-        <label>
-          Date of Birth
-          <input
-            type="date"
-            name="dateOfBirth"
-            value={personalInfoForm.dateOfBirth}
-            onChange={handlePersonalInfoChange}
-          />
-        </label>
+      <label>
+        Date of Birth
+        <input
+          type="date"
+          name="dateOfBirth"
+          value={personalInfoForm.dateOfBirth}
+          onChange={handlePersonalInfoChange}
+          disabled={readOnly}
+        />
+      </label>
 
-        <label>
-          Age
-          <input
-            type="text"
-            value={getAge(personalInfoForm.dateOfBirth)}
-            disabled
-          />
-        </label>
+      <label>
+        Age
+        <input
+          type="text"
+          value={getAge(personalInfoForm.dateOfBirth)}
+          disabled
+        />
+      </label>
 
-        <label>
-          Gender
-          <select
-            name="gender"
-            value={personalInfoForm.gender}
-            onChange={handlePersonalInfoChange}
-          >
-            <option value="">Select gender</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
-            <option value="Prefer not to say">Prefer not to say</option>
-          </select>
-        </label>
+      <label>
+        Gender
+        <select
+          name="gender"
+          value={personalInfoForm.gender}
+          onChange={handlePersonalInfoChange}
+          disabled={readOnly}
+        >
+          <option value="">Select gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+          <option value="Prefer not to say">Prefer not to say</option>
+        </select>
+      </label>
 
-        <label>
-          SSN Last Four Digits
-          <input
-            type="text"
-            value={showLastFourSsn(personalInfoForm.ssn)}
-            disabled
-          />
-        </label>
-      </div>
+      <label>
+        SSN Last Four Digits
+        <input
+          type="text"
+          value={showLastFourSsn(personalInfoForm.ssn)}
+          disabled
+        />
+      </label>
     </div>
   </div>
 
@@ -591,6 +614,7 @@ function EmployeeProfiles() {
           name="primaryAddressLine1"
           value={personalInfoForm.primaryAddressLine1}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -601,6 +625,7 @@ function EmployeeProfiles() {
           name="primaryAddressLine2"
           value={personalInfoForm.primaryAddressLine2}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -611,6 +636,7 @@ function EmployeeProfiles() {
           name="primaryCity"
           value={personalInfoForm.primaryCity}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -621,6 +647,7 @@ function EmployeeProfiles() {
           name="primaryState"
           value={personalInfoForm.primaryState}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -631,6 +658,7 @@ function EmployeeProfiles() {
           name="primaryZip"
           value={personalInfoForm.primaryZip}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
     </div>
@@ -644,6 +672,7 @@ function EmployeeProfiles() {
           name="secondaryAddressLine1"
           value={personalInfoForm.secondaryAddressLine1}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -654,6 +683,7 @@ function EmployeeProfiles() {
           name="secondaryAddressLine2"
           value={personalInfoForm.secondaryAddressLine2}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -664,6 +694,7 @@ function EmployeeProfiles() {
           name="secondaryCity"
           value={personalInfoForm.secondaryCity}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -674,6 +705,7 @@ function EmployeeProfiles() {
           name="secondaryState"
           value={personalInfoForm.secondaryState}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -684,6 +716,7 @@ function EmployeeProfiles() {
           name="secondaryZip"
           value={personalInfoForm.secondaryZip}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
     </div>
@@ -694,22 +727,13 @@ function EmployeeProfiles() {
 
     <div className="form-grid">
       <label>
-        Personal Email
+        Email
         <input
           type="email"
           name="personalEmail"
           value={personalInfoForm.personalEmail}
           onChange={handlePersonalInfoChange}
-        />
-      </label>
-
-      <label>
-        Work Email
-        <input
-          type="email"
-          name="workEmail"
-          value={personalInfoForm.workEmail}
-          onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -720,16 +744,18 @@ function EmployeeProfiles() {
           name="cellPhone"
           value={personalInfoForm.cellPhone}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
       <label>
-        Work Phone
+        Alternate Phone
         <input
           type="text"
-          name="workPhone"
-          value={personalInfoForm.workPhone}
+          name="alternatePhone"
+          value={personalInfoForm.alternatePhone}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
     </div>
@@ -740,42 +766,13 @@ function EmployeeProfiles() {
 
     <div className="form-grid">
       <label>
-        Work Authorization
-        <input
-          type="text"
-          name="workAuthorization"
-          value={personalInfoForm.workAuthorization}
-          onChange={handlePersonalInfoChange}
-        />
-      </label>
-
-      <label>
-        Work Authorization Start Date
-        <input
-          type="date"
-          name="workAuthorizationStartDate"
-          value={personalInfoForm.workAuthorizationStartDate}
-          onChange={handlePersonalInfoChange}
-        />
-      </label>
-
-      <label>
-        Work Authorization End Date
-        <input
-          type="date"
-          name="workAuthorizationEndDate"
-          value={personalInfoForm.workAuthorizationEndDate}
-          onChange={handlePersonalInfoChange}
-        />
-      </label>
-
-      <label>
         Employment Start Date
         <input
           type="date"
           name="employmentStartDate"
           value={personalInfoForm.employmentStartDate}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
 
@@ -786,6 +783,29 @@ function EmployeeProfiles() {
           name="employmentEndDate"
           value={personalInfoForm.employmentEndDate}
           onChange={handlePersonalInfoChange}
+          disabled={readOnly}
+        />
+      </label>
+
+      <label>
+        Driver License
+        <input
+          type="text"
+          name="driverLicense"
+          value={personalInfoForm.driverLicense}
+          onChange={handlePersonalInfoChange}
+          disabled={readOnly}
+        />
+      </label>
+
+      <label>
+        Driver License Expiration
+        <input
+          type="date"
+          name="driverLicenseExpiration"
+          value={personalInfoForm.driverLicenseExpiration}
+          onChange={handlePersonalInfoChange}
+          disabled={readOnly}
         />
       </label>
     </div>
@@ -793,9 +813,11 @@ function EmployeeProfiles() {
     <div className="emergency-contact-header">
       <h4>Emergency Contact</h4>
 
-      <button type="button" onClick={addEmergencyContact}>
-        Add Contact
-      </button>
+      {!readOnly && (
+        <button type="button" onClick={addEmergencyContact}>
+          Add Contact
+        </button>
+      )}
     </div>
 
     <div className="emergency-contact-list">
@@ -809,17 +831,26 @@ function EmployeeProfiles() {
         <div className="emergency-contact-card" key={index}>
           <div className="form-grid">
             <label>
-              Full Name
+              First Name
               <input
                 type="text"
-                value={contact.fullName || ""}
+                value={contact.firstName || ""}
                 onChange={(event) =>
-                  handleEmergencyContactChange(
-                    index,
-                    "fullName",
-                    event.target.value
-                  )
+                  handleEmergencyContactChange(index, "firstName", event.target.value)
                 }
+                disabled={readOnly}
+              />
+            </label>
+
+            <label>
+              Last Name
+              <input
+                type="text"
+                value={contact.lastName || ""}
+                onChange={(event) =>
+                  handleEmergencyContactChange(index, "lastName", event.target.value)
+                }
+                disabled={readOnly}
               />
             </label>
 
@@ -829,38 +860,46 @@ function EmployeeProfiles() {
                 type="text"
                 value={contact.phone || ""}
                 onChange={(event) =>
-                  handleEmergencyContactChange(
-                    index,
-                    "phone",
-                    event.target.value
-                  )
+                  handleEmergencyContactChange(index, "phone", event.target.value)
                 }
+                disabled={readOnly}
               />
             </label>
 
             <label>
-              Address
+              Email
+              <input
+                type="email"
+                value={contact.email || ""}
+                onChange={(event) =>
+                  handleEmergencyContactChange(index, "email", event.target.value)
+                }
+                disabled={readOnly}
+              />
+            </label>
+
+            <label>
+              Relationship
               <input
                 type="text"
-                value={contact.address || ""}
+                value={contact.relationship || ""}
                 onChange={(event) =>
-                  handleEmergencyContactChange(
-                    index,
-                    "address",
-                    event.target.value
-                  )
+                  handleEmergencyContactChange(index, "relationship", event.target.value)
                 }
+                disabled={readOnly}
               />
             </label>
           </div>
 
-          <button
-            type="button"
-            className="remove-contact-button"
-            onClick={() => removeEmergencyContact(index)}
-          >
-            Remove
-          </button>
+          {!readOnly && (
+            <button
+              type="button"
+              className="remove-contact-button"
+              onClick={() => removeEmergencyContact(index)}
+            >
+              Remove
+            </button>
+          )}
         </div>
       ))}
     </div>
@@ -939,12 +978,14 @@ function EmployeeProfiles() {
       className="cancel-button"
       onClick={closePersonalInfoSection}
     >
-      Cancel
+      {readOnly ? "Close" : "Cancel"}
     </button>
 
-    <button type="submit" className="save-button" disabled={saving}>
-      {saving ? "Saving..." : "Save Changes"}
-    </button>
+    {!readOnly && (
+      <button type="submit" className="save-button" disabled={saving}>
+        {saving ? "Saving..." : "Save Changes"}
+      </button>
+    )}
   </div>
 </form>
           </div>

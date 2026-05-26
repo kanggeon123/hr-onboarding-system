@@ -37,27 +37,34 @@ public class EmployeeService {
         return mapToProfile(emp);
     }
 
+    public EmployeeProfileResponse getEmployeeProfileById(String employeeId) {
+        Employee emp = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
+        return mapToProfile(emp);
+    }
+
     public EmployeeProfileResponse updateEmployeeProfile(String id, UpdateEmployeeProfileRequest request) {
         Employee emp = employeeRepository.findById(id)
                 .orElseThrow(() -> new EmployeeNotFoundException(id));
 
-        if (request.getFirstName() != null)               emp.setFirstName(request.getFirstName());
-        if (request.getLastName() != null)                emp.setLastName(request.getLastName());
-        if (request.getMiddleName() != null)              emp.setMiddleName(request.getMiddleName());
-        if (request.getPreferredName() != null)           emp.setPreferredName(request.getPreferredName());
-        if (request.getEmail() != null)                   emp.setEmail(request.getEmail());
-        if (request.getCellPhone() != null)               emp.setCellPhone(request.getCellPhone());
-        if (request.getAlternatePhone() != null)          emp.setAlternatePhone(request.getAlternatePhone());
-        if (request.getGender() != null)                  emp.setGender(request.getGender());
-        if (request.getDateOfBirth() != null)             emp.setDOB(request.getDateOfBirth());
-        if (request.getStartDate() != null)               emp.setStartDate(request.getStartDate());
-        if (request.getEndDate() != null)                 emp.setEndDate(request.getEndDate());
-        if (request.getDriverLicense() != null)           emp.setDriverLicense(request.getDriverLicense());
-        if (request.getDriverLicenseExpiration() != null) emp.setDriverLicenseExpiration(request.getDriverLicenseExpiration());
-        if (request.getHouseId() != null)                 emp.setHouseId(request.getHouseId());
-        if (request.getContacts() != null)                emp.setContact(request.getContacts());
-        if (request.getAddresses() != null)               emp.setAddress(request.getAddresses());
-        if (request.getVisaStatuses() != null)            emp.setVisaStatus(request.getVisaStatuses());
+        if (request.getFirstName() != null) emp.setFirstName(request.getFirstName());
+        if (request.getLastName() != null) emp.setLastName(request.getLastName());
+        if (request.getMiddleName() != null) emp.setMiddleName(request.getMiddleName());
+        if (request.getPreferredName() != null) emp.setPreferredName(request.getPreferredName());
+        if (request.getEmail() != null) emp.setEmail(request.getEmail());
+        if (request.getCellPhone() != null) emp.setCellPhone(request.getCellPhone());
+        if (request.getAlternatePhone() != null) emp.setAlternatePhone(request.getAlternatePhone());
+        if (request.getGender() != null) emp.setGender(request.getGender());
+        if (request.getDateOfBirth() != null) emp.setDob(request.getDateOfBirth());
+        if (request.getStartDate() != null) emp.setStartDate(request.getStartDate());
+        if (request.getEndDate() != null) emp.setEndDate(request.getEndDate());
+        if (request.getDriverLicense() != null) emp.setDriverLicense(request.getDriverLicense());
+        if (request.getDriverLicenseExpiration() != null)
+            emp.setDriverLicenseExpiration(request.getDriverLicenseExpiration());
+        if (request.getHouseId() != null) emp.setHouseId(request.getHouseId());
+        if (request.getContacts() != null) emp.setContact(request.getContacts());
+        if (request.getAddresses() != null) emp.setAddress(request.getAddresses());
+        if (request.getVisaStatuses() != null) emp.setVisaStatus(request.getVisaStatuses());
 
         Employee saved = employeeRepository.save(emp);
         return mapToProfile(saved);
@@ -109,8 +116,8 @@ public class EmployeeService {
                 emp.getCellPhone(),
                 emp.getAlternatePhone(),
                 emp.getGender(),
-                getLastFourDigits(emp.getSSN()),
-                emp.getDOB(),
+                getLastFourDigits(emp.getSsn()),
+                emp.getDob(),
                 emp.getStartDate(),
                 emp.getEndDate(),
                 emp.getDriverLicense(),
@@ -119,7 +126,8 @@ public class EmployeeService {
                 getActiveVisaType(emp.getVisaStatus()),
                 emp.getContact(),
                 emp.getAddress(),
-                emp.getVisaStatus()
+                emp.getVisaStatus(),
+                emp.getPersonalDocument()
         );
     }
 
@@ -129,7 +137,7 @@ public class EmployeeService {
                 emp.getUserId(),
                 buildLegalFullName(emp),
                 emp.getPreferredName(),
-                getLastFourDigits(emp.getSSN()),
+                getLastFourDigits(emp.getSsn()),
                 emp.getStartDate(),
                 getActiveVisaType(emp.getVisaStatus())
         );
@@ -140,7 +148,7 @@ public class EmployeeService {
         String downloadUrl = doc.getPath() != null ? s3Service.generateDownloadURL(doc.getPath(), doc.getTitle()) : null;
 
         return new EmployeeDocumentResponse(
-                doc.getID(),
+                doc.getId(),
                 doc.getTitle(),
                 doc.getComment(),
                 previewUrl,

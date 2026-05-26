@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { getEmployee } from '../../../services/api';
+import { getEmployeeByUserId } from '../../../services/employeeService'
 import './PersonalInformationPage.css';
 
 function InfoField({ label, value }) {
@@ -29,8 +30,11 @@ const PersonalInformationPage = () => {
 
   useEffect(() => {
     if (!user?.userId) return;
-    getEmployee(user.userId)
-      .then(setEmployee)
+    getEmployeeByUserId(user.userId)
+      .then((data) => {
+        console.log(data);
+        setEmployee(data);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [user?.userId]);
@@ -59,10 +63,10 @@ const PersonalInformationPage = () => {
     );
   }
 
-  const address = employee.address?.[0];
-  const visa = employee.visaStatus?.[0];
-  const emergencyContacts = employee.contact?.filter((c) => c.type === 'Emergency') ?? [];
-  const reference = employee.contact?.find((c) => c.type === 'Reference');
+  const address = employee.addresses?.[0];
+  const visa = employee.visaStatuses?.[0];
+  const emergencyContacts = employee.contacts?.filter((c) => c.type === 'Emergency') ?? [];
+  const reference = employee.contacts?.find((c) => c.type === 'Reference');
 
   const formatDate = (val) => {
     if (!val) return '';
@@ -103,12 +107,12 @@ const PersonalInformationPage = () => {
           <InfoField
             label="Date of Birth"
             value={
-              employee.dob
-                ? `${formatDate(employee.dob)}  (Age: ${calcAge(employee.dob)})`
+              employee.dateOfBirth
+                ? `${formatDate(employee.dateOfBirth)}  (Age: ${calcAge(employee.dateOfBirth)})`
                 : ''
             }
           />
-          <InfoField label="SSN" value={employee.ssn ? `***-**-${employee.ssn.slice(-4)}` : ''} />
+          <InfoField label="SSN" value={employee.ssnLastFour ? `***-**-${employee.ssnLastFour}` : ''} />
         </div>
       </Section>
 

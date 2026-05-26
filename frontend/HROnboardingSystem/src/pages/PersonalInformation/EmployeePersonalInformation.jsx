@@ -10,6 +10,7 @@ import "./EmployeePersonalInformation.scss";
 
 function EmployeePersonalInformation() {
   const { employeeId } = useParams();
+  const { userId } = useParams();
 
   const [employee, setEmployee] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -28,7 +29,7 @@ function EmployeePersonalInformation() {
   useEffect(() => {
     loadEmployeeInformation();
     loadEmployeeDocuments();
-  }, [employeeId]);
+  }, [employeeId, userId]);
 
   async function loadEmployeeInformation() {
     try {

@@ -1,6 +1,5 @@
-package org.beaconfire.employee.document;
+package org.beaconfire.application.document;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import lombok.Data;
 import org.springframework.data.mongodb.core.mapping.Field;
 

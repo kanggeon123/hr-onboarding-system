@@ -10,17 +10,11 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonAutoDetect(
-        fieldVisibility = JsonAutoDetect.Visibility.ANY,
-        getterVisibility = JsonAutoDetect.Visibility.NONE,
-        setterVisibility = JsonAutoDetect.Visibility.NONE,
-        isGetterVisibility = JsonAutoDetect.Visibility.NONE
-)
 public class ApplicationWorkFlowResult {
-    private String EmployeeID;
-    private String Status;
-    private String ApplicationType;
-    private String Comment;
-    private LocalDateTime CreateDate;
-    private LocalDateTime LastModificationDate;
+    private String employeeID;
+    private String status;
+    private String applicationType;
+    private String comment;
+    private LocalDateTime createDate;
+    private LocalDateTime lastModificationDate;
 }

@@ -38,8 +38,8 @@ public class EmployeeOnboardingService {
         if (patch.getCellPhone() != null) existing.setCellPhone(patch.getCellPhone());
         if (patch.getAlternatePhone() != null) existing.setAlternatePhone(patch.getAlternatePhone());
         if (patch.getGender() != null) existing.setGender(patch.getGender());
-        if (patch.getSSN() != null) existing.setSSN(patch.getSSN());
-        if (patch.getDOB() != null) existing.setDOB(patch.getDOB());
+        if (patch.getSsn() != null) existing.setSsn(patch.getSsn());
+        if (patch.getDob() != null) existing.setDob(patch.getDob());
         if (patch.getStartDate() != null) existing.setStartDate(patch.getStartDate());
         if (patch.getEndDate() != null) existing.setEndDate(patch.getEndDate());
         if (patch.getDriverLicense() != null) existing.setDriverLicense(patch.getDriverLicense());
