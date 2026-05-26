@@ -1,3 +1,5 @@
+DROP DATABASE IF EXISTS t3mysql;
+
 CREATE DATABASE IF NOT EXISTS t3mysql;
 
 use t3mysql;
@@ -141,36 +143,36 @@ VALUES
 
 
 -- Insert Default HR
--- INSERT INTO User (
---     Username,
---     Email,
---     Password,
---     CreateDate,
---     LastModificationDate,
---     ActiveFlag
--- )
--- VALUES (
---     'hr',
---     'hr@beaconfire.com',
---     'password',
---     NOW(),
---     NOW(),
---     1
--- );
+INSERT INTO User (
+    Username,
+    Email,
+    Password,
+    CreateDate,
+    LastModificationDate,
+    ActiveFlag
+)
+VALUES (
+    'hr',
+    'hr@beaconfire.com',
+    'password',
+    NOW(),
+    NOW(),
+    1
+);
 
--- INSERT INTO UserRole (
---     UserID,
---     RoleID,
---     ActiveFlag,
---     CreateDate,
---     LastModificationDate
--- )
--- VALUES (
---     (SELECT ID FROM User WHERE Email = 'hr@beaconfire.com'),
---     1,
---     1,
---     NOW(),
---     NOW()
--- );
+INSERT INTO UserRole (
+    UserID,
+    RoleID,
+    ActiveFlag,
+    CreateDate,
+    LastModificationDate
+)
+VALUES (
+    (SELECT ID FROM User WHERE Email = 'hr@beaconfire.com'),
+    1,
+    1,
+    NOW(),
+    NOW()
+);
 
 
