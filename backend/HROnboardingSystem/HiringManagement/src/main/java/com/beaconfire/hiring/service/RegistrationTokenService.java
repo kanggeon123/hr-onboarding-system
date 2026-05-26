@@ -12,14 +12,16 @@ import java.util.UUID;
 @Service
 public class RegistrationTokenService {
     private final RegistrationTokenRepository tokenRepository;
-    private final EmailService emailService;
+    // private final EmailService emailService;
+    private final EmailRabbitMQService emailRabbitMQService;
     private final HiringProperties properties;
 
     public RegistrationTokenService(RegistrationTokenRepository tokenRepository,
-                                    EmailService emailService,
+                                    EmailService emailService, EmailRabbitMQService emailRabbitMQService,
                                     HiringProperties properties) {
         this.tokenRepository = tokenRepository;
-        this.emailService = emailService;
+        this.emailRabbitMQService = emailRabbitMQService;
+        // this.emailService = emailService;
         this.properties = properties;
     }
 
@@ -38,7 +40,7 @@ public class RegistrationTokenService {
         tokenRepository.save(token);
 
         String link = properties.getRegistrationUrl() + "?token=" + tokenValue;
-        emailService.sendRegistrationEmail(email, link);
+        emailRabbitMQService.sendRegistrationEmail(email, link);
         return new GenerateTokenResponse(email, tokenValue, link, expiresAt);
     }
 }

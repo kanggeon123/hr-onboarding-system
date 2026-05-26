@@ -18,49 +18,34 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Business logic for HR's onboarding-application review workflow:
- * <ul>
- *   <li>List all PENDING applications</li>
- *   <li>View full application detail (form + documents)</li>
- *   <li>Add HR comments to the entire application or to individual documents</li>
- *   <li>Approve or reject an application (with email notification)</li>
- * </ul>
- */
 @Slf4j
 @Service
 public class ApplicationReviewService {
 
-    private static final String STATUS_PENDING  = ApplicationStatus.PENDING.name();
+    private static final String STATUS_PENDING = ApplicationStatus.PENDING.name();
     private static final String STATUS_APPROVED = ApplicationStatus.APPROVED.name();
     private static final String STATUS_REJECTED = ApplicationStatus.REJECTED.name();
 
     private final ApplicationWorkFlowRepository workFlowRepo;
-    private final EmployeeRepository            employeeRepo;
-    private final ApplicationMapper             mapper;
-    private final EmailService                  emailService;
-    private final HiringProperties              properties;
+    private final EmployeeRepository employeeRepo;
+    private final ApplicationMapper mapper;
+    private final EmailRabbitMQService emailRabbitMQService;
+    // private final EmailService emailService;
+    private final HiringProperties properties;
 
     public ApplicationReviewService(ApplicationWorkFlowRepository workFlowRepo,
                                     EmployeeRepository employeeRepo,
                                     ApplicationMapper mapper,
-                                    EmailService emailService,
+                                    EmailService emailService, EmailRabbitMQService emailRabbitMQService,
                                     HiringProperties properties) {
         this.workFlowRepo = workFlowRepo;
         this.employeeRepo = employeeRepo;
-        this.mapper       = mapper;
-        this.emailService = emailService;
-        this.properties   = properties;
+        this.mapper = mapper;
+        this.emailRabbitMQService = emailRabbitMQService;
+        // this.emailService = emailService;
+        this.properties = properties;
     }
 
-    // -----------------------------------------------------------------------
-    // List – HR landing page: all PENDING applications
-    // -----------------------------------------------------------------------
-
-    /**
-     * Returns a summary list of every PENDING onboarding application.
-     * This is the data shown on the HR landing page.
-     */
     public List<ApplicationSummaryResponse> getOngoingApplications() {
         return workFlowRepo.findByStatus(STATUS_PENDING).stream()
                 .map(app -> {
@@ -70,14 +55,6 @@ public class ApplicationReviewService {
                 .collect(Collectors.toList());
     }
 
-    // -----------------------------------------------------------------------
-    // Detail – single application view
-    // -----------------------------------------------------------------------
-
-    /**
-     * Returns the full onboarding application detail for HR review.
-     * All fields are read-only from the employee's perspective.
-     */
     public ApplicationDetailResponse getApplication(String id) {
         ApplicationWorkFlow app = findWorkFlow(id);
         Employee emp = findEmployee(app.getEmployeeID());
@@ -88,10 +65,6 @@ public class ApplicationReviewService {
     // Comments
     // -----------------------------------------------------------------------
 
-    /**
-     * HR adds or replaces a comment on the entire application.
-     * The comment is stored on the ApplicationWorkFlow record in MySQL.
-     */
     @Transactional
     public ApplicationDetailResponse addApplicationComment(String id, String comment) {
         ApplicationWorkFlow app = findWorkFlow(id);
@@ -102,15 +75,6 @@ public class ApplicationReviewService {
         return mapper.toDetail(app, emp);
     }
 
-    /**
-     * HR adds or replaces a comment on a specific uploaded document.
-     * The comment is stored in {@code PersonalDocumentDoc.Comment} inside the
-     * Employee document in MongoDB.
-     *
-     * @param applicationId  ApplicationWorkFlow ID
-     * @param documentId     PersonalDocumentDoc.ID (MongoDB sub-document ID)
-     * @param comment        HR comment text
-     */
     @Transactional
     public ApplicationDetailResponse addDocumentComment(String applicationId,
                                                         String documentId,
@@ -126,13 +90,6 @@ public class ApplicationReviewService {
         return mapper.toDetail(app, emp);
     }
 
-    // -----------------------------------------------------------------------
-    // Approve / Reject
-    // -----------------------------------------------------------------------
-
-    /**
-     * Approves a PENDING application and notifies the employee via email.
-     */
     @Transactional
     public DecisionResponse approve(String id) {
         ApplicationWorkFlow app = requirePending(id);
@@ -140,17 +97,13 @@ public class ApplicationReviewService {
         workFlowRepo.save(app);
 
         String email = findEmployee(app.getEmployeeID()).getEmail();
-        emailService.sendApprovalEmail(email);
+        emailRabbitMQService.sendApprovalEmail(email);
         log.info("Application {} APPROVED; notification sent to {}", id, email);
 
         return new DecisionResponse(id, ApplicationStatus.APPROVED,
                 "Application approved successfully.");
     }
 
-    /**
-     * Rejects a PENDING application with a mandatory HR comment and notifies
-     * the employee via email.
-     */
     @Transactional
     public DecisionResponse reject(String id, String comment) {
         ApplicationWorkFlow app = requirePending(id);
@@ -161,16 +114,13 @@ public class ApplicationReviewService {
         Employee emp = findEmployee(app.getEmployeeID());
         String revisionUrl = properties.getFrontendBaseUrl()
                 + "/application/" + emp.getID() + "/revise";
-        emailService.sendRejectionEmail(emp.getEmail(), comment, revisionUrl);
+        emailRabbitMQService.sendRejectionEmail(emp.getEmail(), comment, revisionUrl);
         log.info("Application {} REJECTED; notification sent to {}", id, emp.getEmail());
 
         return new DecisionResponse(id, ApplicationStatus.REJECTED,
                 "Application rejected. Reason: " + comment);
     }
 
-    // -----------------------------------------------------------------------
-    // Private helpers
-    // -----------------------------------------------------------------------
 
     private ApplicationWorkFlow findWorkFlow(String id) {
         int workFlowId;
@@ -189,10 +139,6 @@ public class ApplicationReviewService {
                         "Employee not found for ID: " + employeeID));
     }
 
-    /**
-     * Ensures the workflow is still PENDING before approving or rejecting.
-     * Throws {@link IllegalStateException} if it has already been decided.
-     */
     private ApplicationWorkFlow requirePending(String id) {
         ApplicationWorkFlow app = findWorkFlow(id);
         if (!STATUS_PENDING.equals(app.getStatus())) {
@@ -202,10 +148,6 @@ public class ApplicationReviewService {
         return app;
     }
 
-    /**
-     * Locates a {@link PersonalDocumentDoc} inside an Employee's document list
-     * by its ID, throwing {@link ResourceNotFoundException} if absent.
-     */
     private PersonalDocumentDoc Optional_getOrThrow(Employee emp, String documentId) {
         if (emp.getPersonalDocument() == null) {
             throw new ResourceNotFoundException("Document not found: " + documentId);

@@ -15,6 +15,12 @@ spring:
         # Preserve PascalCase table/column names exactly as declared in @Table/@Column
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
 
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
 #  data:
 #    mongodb:
 #      uri: mongodb+srv://t3_employee:***REMOVED***@t3mongodb.uatiejk.mongodb.net/t3mongodb?retryWrites=true&w=majority&appName=t3mongodb
@@ -47,3 +53,6 @@ springdoc:
 #    web:
 #      exposure:
 #        include: health,info
+
+rabbitmq:
+  queue: email_queue
