@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import {
   getEmployeeByUserId,
   updateEmployee,
-  getEmployeeDocuments,
+  getEmployeeDocumentsByUserId,
 } from "../../services/employeeService";
 
 import "./EmployeePersonalInformation.scss";
@@ -37,7 +37,7 @@ function EmployeePersonalInformation() {
       setError("");
       setSuccessMessage("");
 
-      const data = await getEmployeeByUserId(employeeId);
+      const data = await getEmployeeByUserId(userId);
 
       setEmployee(data);
       setProfile(buildProfile(data));
@@ -52,7 +52,7 @@ function EmployeePersonalInformation() {
     try {
       setDocumentsLoading(true);
 
-      const data = await getEmployeeDocuments(employeeId);
+      const data = await getEmployeeDocumentsByUserId(userId);
       setDocuments(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error(err);

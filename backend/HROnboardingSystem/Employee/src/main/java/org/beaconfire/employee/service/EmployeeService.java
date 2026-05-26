@@ -90,9 +90,9 @@ public class EmployeeService {
 
     // ─── Document Operations ─────────────────────────────────────────────────
 
-    public List<EmployeeDocumentResponse> getEmployeeDocuments(String employeeId) {
-        Employee emp = employeeRepository.findById(employeeId)
-                .orElseThrow(() -> new EmployeeNotFoundException(employeeId));
+    public List<EmployeeDocumentResponse> getEmployeeDocuments(String userId) {
+        Employee emp = employeeRepository.findEmplyeeByUserId(userId)
+                .orElseThrow(() -> new EmployeeNotFoundException(userId));
 
         List<PersonalDocumentDoc> docs = emp.getPersonalDocument();
         if (docs == null) return Collections.emptyList();

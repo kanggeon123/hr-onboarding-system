@@ -59,8 +59,8 @@ export async function getEmployeeByUserId(userId) {
   return response.json();
 }
 
-export async function getEmployeeDocuments(employeeId) {
-  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/${employeeId}/documents`, {
+export async function getEmployeeDocumentsByUserId(userId) {
+  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/${userId}/documents`, {
     headers: { ...getAuthHeader() },
   });
 

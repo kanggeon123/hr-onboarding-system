@@ -35,8 +35,8 @@ public class EmployeeController {
         return employeeService.getEmployeeProfileById(employeeId);
     }
 
-    @GetMapping("/{id}/documents")
-    public List<EmployeeDocumentResponse> getEmployeeDocuments(@PathVariable String id) {
-        return employeeService.getEmployeeDocuments(id);
+    @GetMapping("/{userId}/documents")
+    public List<EmployeeDocumentResponse> getEmployeeDocuments(@PathVariable String userId) {
+        return employeeService.getEmployeeDocuments(userId);
     }
 }
