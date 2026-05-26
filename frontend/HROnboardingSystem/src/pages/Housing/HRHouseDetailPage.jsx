@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import {
   addReportComment,
+  assignEmployeeToHouse,
   createFacility,
   deleteFacility,
   getHouseById,
@@ -39,6 +40,12 @@ function HRHouseDetailPage() {
   const [isFacilityModalOpen, setIsFacilityModalOpen] = useState(false);
 
   const [selectedReport, setSelectedReport] = useState(null);
+
+  const [assignEmployeeId, setAssignEmployeeId] = useState("");
+  const [assignLoading, setAssignLoading] = useState(false);
+  const currentOccupants = house?.residents?.length || 0;
+  const maxOccupants = house?.maxOccupant || house?.maxOccupants || 0;
+  const isHouseFull = maxOccupants > 0 && currentOccupants >= maxOccupants;
 
   const [commentText, setCommentText] = useState("");
   const [editingCommentId, setEditingCommentId] = useState(null);
@@ -144,6 +151,28 @@ function HRHouseDetailPage() {
       await loadPage(pageInfo.pageNumber);
     } catch (err) {
       setError(err.message);
+    }
+  }
+
+  async function handleAssignEmployee() {
+    if (!assignEmployeeId.trim()) {
+      setError("Please enter an employee ID");
+      return;
+    }
+
+    try {
+      setAssignLoading(true);
+      setError("");
+
+      await assignEmployeeToHouse(assignEmployeeId.trim(), houseId);
+
+      setAssignEmployeeId("");
+
+      await loadPage(pageInfo.pageNumber);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAssignLoading(false);
     }
   }
 
@@ -475,6 +504,28 @@ function HRHouseDetailPage() {
       <section>
         <h2>Residents</h2>
 
+        {!isHouseFull ? (
+          <div style={{ marginBottom: "16px" }}>
+            <h3>Assign Employee to This House</h3>
+
+            <input
+              type="text"
+              placeholder="Enter employee ID"
+              value={assignEmployeeId}
+              onChange={(event) => setAssignEmployeeId(event.target.value)}
+              style={{ marginRight: "8px" }}
+            />
+
+            <button onClick={handleAssignEmployee} disabled={assignLoading}>
+              {assignLoading ? "Assigning..." : "Assign Employee"}
+            </button>
+          </div>
+        ) : (
+          <p style={{ color: "red", marginBottom: "16px" }}>
+            This house is full. You cannot assign more employees.
+          </p>
+        )}
+
         <table border="1" cellPadding="10">
           <thead>
             <tr>
@@ -483,7 +534,6 @@ function HRHouseDetailPage() {
               <th>Email</th>
             </tr>
           </thead>
-
           <tbody>
             {house.residents?.length > 0 ? (
               house.residents.map((resident) => (
