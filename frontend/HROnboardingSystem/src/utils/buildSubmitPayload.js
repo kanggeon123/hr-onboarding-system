@@ -1,6 +1,9 @@
+/**
+ * Strip UI-only fields from onboarding state before sending to the backend.
+ * The Redux state uses camelCase, which matches the backend directly.
+ */
 export function buildSubmitPayload(onboarding) {
     const {
-        // exclude these three fields
         isCitizenOrPR,
         citizenshipType,
         hasDriverLicense,
@@ -8,8 +11,8 @@ export function buildSubmitPayload(onboarding) {
     } = onboarding;
 
     if (!hasDriverLicense) {
-        employeeFields.DriverLicense = '';
-        employeeFields.DriverLicenseExpiration = '';
+        employeeFields.driverLicense = '';
+        employeeFields.driverLicenseExpiration = '';
     }
 
     return employeeFields;

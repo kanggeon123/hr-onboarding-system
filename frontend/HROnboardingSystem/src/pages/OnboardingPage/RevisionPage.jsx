@@ -45,12 +45,12 @@ export default function RevisionPage() {
         ])
             .then(([emp, status]) => {
                 dispatch(loadOnboarding(emp));
-                if (status?.Status === REJECTED) {
+                if (status?.status === REJECTED) {
                     setIsRejected(true);
-                    if (status.Comment) setComment(status.Comment);
+                    if (status.comment) setComment(status.comment);
                 }
-                // Redux not update yet, get from emp
-                const hasEmergency = emp.Contact?.some(c => c.Type === 'Emergency');
+                // Redux not updated yet, get from emp directly
+                const hasEmergency = emp.contact?.some(c => c.type === 'Emergency');
                 if (!hasEmergency) dispatch(addEmergencyContact());
             })
             .catch(err => setLoadError(err.message))

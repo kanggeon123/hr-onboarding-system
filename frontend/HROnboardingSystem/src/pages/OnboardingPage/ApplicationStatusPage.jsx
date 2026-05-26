@@ -18,9 +18,9 @@ export default function ApplicationStatusPage() {
         }
         getApplicationStatus(employeeId)
             .then(data => {
-                if (data.Status === APPROVED) {
+                if (data.status === APPROVED) {
                     navigate('/employee/home');
-                } else if (data.Status === REJECTED) {
+                } else if (data.status === REJECTED) {
                     navigate(`/application/${employeeId}/revise`);
                 }
             })

@@ -8,19 +8,19 @@ import './EmailSection.css';
 export default function EmailSection({ errors = {} }) {
     const dispatch = useDispatch();
     const userEmail = useSelector(s => s.user.user?.email);
-    const email = useSelector(s => s.onboarding.Email);
+    const email = useSelector(s => s.onboarding.email);
 
     useEffect(() => {
         // Sync email from user to onboarding
         if (userEmail && !email) {
-            dispatch(updatePersonalInfo({ field: 'Email', value: userEmail }));
+            dispatch(updatePersonalInfo({ field: 'email', value: userEmail }));
         }
     }, [userEmail, email, dispatch]);
 
     return (
         <section className="section-card">
             <h2 className="section-title">Email Address</h2>
-            <FormField label="Email" required error={errors.Email}>
+            <FormField label="Email" required error={errors.email}>
                 <input value={email || userEmail} disabled placeholder="Email address" />
             </FormField>
             <p className="email-note">Email is pre-filled from your account and cannot be changed.</p>

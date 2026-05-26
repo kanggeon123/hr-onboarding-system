@@ -23,7 +23,7 @@ export default function AvatarSection() {
         setError('');
         try {
             const results = await uploadDocuments([file]);
-            dispatch(addPersonalDocument({ Title: 'Avatar', Path: results[0].Path, CreateDate: results[0].CreateDate }));
+            dispatch(addPersonalDocument({ title: 'Avatar', path: results[0].path, createDate: results[0].createDate }));
         } catch (err) {
             setError(err.message);
         } finally {

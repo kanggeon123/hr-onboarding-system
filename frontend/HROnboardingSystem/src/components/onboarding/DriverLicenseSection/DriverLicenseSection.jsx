@@ -11,7 +11,7 @@ import './DriverLicenseSection.css';
 
 export default function DriverLicenseSection({ errors = {} }) {
     const dispatch = useDispatch();
-    const { hasDriverLicense, DriverLicense, DriverLicenseExpiration } = useSelector(s => s.onboarding);
+    const { hasDriverLicense, driverLicense, driverLicenseExpiration } = useSelector(s => s.onboarding);
 
     return (
         <section className="section-card">
@@ -28,18 +28,18 @@ export default function DriverLicenseSection({ errors = {} }) {
             {hasDriverLicense && (
                 <div className="dl-fields">
                     <div className="section-grid">
-                        <FormField label="License Number" required error={errors.DriverLicense}>
+                        <FormField label="License Number" required error={errors.driverLicense}>
                             <input
-                                value={DriverLicense}
-                                onChange={e => dispatch(updatePersonalInfo({ field: 'DriverLicense', value: e.target.value }))}
+                                value={driverLicense}
+                                onChange={e => dispatch(updatePersonalInfo({ field: 'driverLicense', value: e.target.value }))}
                                 placeholder="License number"
                             />
                         </FormField>
-                        <FormField label="Expiration Date" required error={errors.DriverLicenseExpiration}>
+                        <FormField label="Expiration Date" required error={errors.driverLicenseExpiration}>
                             <input
                                 type="date"
-                                value={DriverLicenseExpiration}
-                                onChange={e => dispatch(updatePersonalInfo({ field: 'DriverLicenseExpiration', value: e.target.value }))}
+                                value={driverLicenseExpiration}
+                                onChange={e => dispatch(updatePersonalInfo({ field: 'driverLicenseExpiration', value: e.target.value }))}
                             />
                         </FormField>
                     </div>

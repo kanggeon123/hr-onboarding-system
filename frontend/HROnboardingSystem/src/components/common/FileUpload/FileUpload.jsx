@@ -17,7 +17,7 @@ export default function FileUpload({ label, title, onUploaded, error }) {
             const results = await uploadDocuments([file]);
             const doc = results[0];
             setUploaded(true);
-            onUploaded({ Title: title || file.name, Path: doc.Path, CreateDate: doc.CreateDate });
+            onUploaded({ title: title || file.name, path: doc.path, createDate: doc.createDate });
         } catch (err) {
             setUploadError(err.message);
         } finally {

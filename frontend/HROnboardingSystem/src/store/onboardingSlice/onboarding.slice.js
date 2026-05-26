@@ -1,35 +1,35 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const blankEmergencyContact = () => ({
-    FirstName: '',
-    LastName: '',
-    MiddleName: '',
-    CellPhone: '',
-    Email: '',
-    Relationship: '',
-    Type: 'Emergency',
+    firstName: '',
+    lastName: '',
+    cellPhone: '',
+    alternatePhone: '',
+    email: '',
+    relationship: '',
+    type: 'Emergency',
 });
 
 const onboardingSlice = createSlice({
     name: 'onboarding',
     initialState: {
         // Employee fields
-        FirstName: '',
-        LastName: '',
-        MiddleName: '',
-        PreferedName: '',
-        Email: '',
-        CellPhone: '',
-        AlternatePhone: '',
-        SSN: '',
-        DOB: '',
-        Gender: '',
-        DriverLicense: '',
-        DriverLicenseExpiration: '',
-        Address: [{ AddressLine1: '', AddressLine2: '', City: '', State: '', ZipCode: '' }],
-        VisaStatus: [{ VisaType: '', ActiveFlag: true, StartDate: '', EndDate: '' }],
-        Contact: [blankEmergencyContact()],
-        PersonalDocument: [],
+        firstName: '',
+        lastName: '',
+        middleName: '',
+        preferredName: '',
+        email: '',
+        cellPhone: '',
+        alternatePhone: '',
+        ssn: '',
+        dob: '',
+        gender: '',
+        driverLicense: '',
+        driverLicenseExpiration: '',
+        address: [{ addressLine1: '', addressLine2: '', city: '', state: '', zipCode: '' }],
+        visaStatus: [{ visaType: '', activeFlag: true, startDate: '', endDate: '' }],
+        contact: [blankEmergencyContact()],
+        personalDocument: [],
 
         // UI-only state
         isCitizenOrPR: null,
@@ -42,11 +42,11 @@ const onboardingSlice = createSlice({
             state[field] = value;
         },
         updateAddress(state, action) {
-            // merge multiple fileds
-            Object.assign(state.Address[0], action.payload);
+            // Merge multiple fields into the first address entry
+            Object.assign(state.address[0], action.payload);
         },
         setVisaStatus(state, action) {
-            Object.assign(state.VisaStatus[0], action.payload);
+            Object.assign(state.visaStatus[0], action.payload);
         },
         setIsCitizenOrPR(state, action) {
             state.isCitizenOrPR = action.payload;
@@ -58,102 +58,102 @@ const onboardingSlice = createSlice({
             state.hasDriverLicense = action.payload;
         },
         setDriverLicense(state, action) {
-            state.DriverLicense = action.payload.number;
-            state.DriverLicenseExpiration = action.payload.expiration;
+            state.driverLicense = action.payload.number;
+            state.driverLicenseExpiration = action.payload.expiration;
         },
         addEmergencyContact(state) {
-            state.Contact.push(blankEmergencyContact());
+            state.contact.push(blankEmergencyContact());
         },
         updateEmergencyContact(state, action) {
             const { index, field, value } = action.payload;
-            const emergencyContacts = state.Contact.filter(c => c.Type === 'Emergency');
+            const emergencyContacts = state.contact.filter(c => c.type === 'Emergency');
             const target = emergencyContacts[index];
-            const globalIndex = state.Contact.indexOf(target);
+            const globalIndex = state.contact.indexOf(target);
             if (globalIndex !== -1) {
-                state.Contact[globalIndex][field] = value;
+                state.contact[globalIndex][field] = value;
             }
         },
         removeEmergencyContact(state, action) {
             const index = action.payload;
-            const emergencyContacts = state.Contact.filter(c => c.Type === 'Emergency');
+            const emergencyContacts = state.contact.filter(c => c.type === 'Emergency');
             if (emergencyContacts.length <= 1) return;
             const target = emergencyContacts[index];
-            const globalIndex = state.Contact.indexOf(target);
+            const globalIndex = state.contact.indexOf(target);
             if (globalIndex !== -1) {
-                state.Contact.splice(globalIndex, 1);
+                state.contact.splice(globalIndex, 1);
             }
         },
         setReferenceContact(state, action) {
-            const refIndex = state.Contact.findIndex(c => c.Type === 'Reference');
-            const updated = { Type: 'Reference', ...action.payload };
+            const refIndex = state.contact.findIndex(c => c.type === 'Reference');
+            const updated = { type: 'Reference', ...action.payload };
             if (refIndex === -1) {
-                state.Contact.push(updated);
+                state.contact.push(updated);
             } else {
-                Object.assign(state.Contact[refIndex], updated);
+                Object.assign(state.contact[refIndex], updated);
             }
         },
         addPersonalDocument(state, action) {
-            state.PersonalDocument.push(action.payload);
+            state.personalDocument.push(action.payload);
         },
         loadOnboarding(state, action) {
-            // emp from backend
+            // emp comes from backend already in camelCase
             const emp = action.payload;
-            // YYYY-MM-DD
+            // Convert various date formats to YYYY-MM-DD string
             const toDateStr = (val) => {
                 if (!val) return '';
                 const s = typeof val === 'number' ? new Date(val).toISOString() : String(val);
                 return s.includes('T') ? s.split('T')[0] : s;
             };
             // Scalar fields
-            state.FirstName = emp.FirstName || '';
-            state.LastName = emp.LastName || '';
-            state.MiddleName = emp.MiddleName || '';
-            state.PreferedName = emp.PreferedName || '';
-            state.Email = emp.Email || '';
-            state.CellPhone = emp.CellPhone || '';
-            state.AlternatePhone = emp.AlternatePhone || '';
-            state.SSN = emp.SSN || '';
-            state.DOB = toDateStr(emp.DOB);
-            state.Gender = emp.Gender || '';
-            state.DriverLicense = emp.DriverLicense || '';
-            state.DriverLicenseExpiration = toDateStr(emp.DriverLicenseExpiration);
+            state.firstName = emp.firstName || '';
+            state.lastName = emp.lastName || '';
+            state.middleName = emp.middleName || '';
+            state.preferredName = emp.preferredName || '';
+            state.email = emp.email || '';
+            state.cellPhone = emp.cellPhone || '';
+            state.alternatePhone = emp.alternatePhone || '';
+            state.ssn = emp.ssn || '';
+            state.dob = toDateStr(emp.dob);
+            state.gender = emp.gender || '';
+            state.driverLicense = emp.driverLicense || '';
+            state.driverLicenseExpiration = toDateStr(emp.driverLicenseExpiration);
             // List fields
-            state.Address = emp.Address?.length ? emp.Address : state.Address;
-            state.VisaStatus = emp.VisaStatus?.length
-                ? emp.VisaStatus.map(v => ({
+            state.address = emp.address?.length ? emp.address : state.address;
+            state.visaStatus = emp.visaStatus?.length
+                ? emp.visaStatus.map(v => ({
                     ...v,
-                    StartDate: toDateStr(v.StartDate),
-                    EndDate: toDateStr(v.EndDate),
-                    LastModificationDate: toDateStr(v.LastModificationDate),
+                    startDate: toDateStr(v.startDate),
+                    endDate: toDateStr(v.endDate),
+                    lastModificationDate: toDateStr(v.lastModificationDate),
                 }))
-                : state.VisaStatus;
-            state.Contact = emp.Contact?.length ? emp.Contact : [blankEmergencyContact()];
-            state.PersonalDocument = emp.PersonalDocument || [];
-            // Derive UI-only flags from data
-            const visa = state.VisaStatus[0];
+                : state.visaStatus;
+            state.contact = emp.contact?.length ? emp.contact : [blankEmergencyContact()];
+            state.personalDocument = emp.personalDocument || [];
+            // Derive UI-only flags from loaded visa data
+            const visa = state.visaStatus[0];
             const citizenTypes = ['Green Card', 'Citizen'];
-            if (citizenTypes.includes(visa?.VisaType)) {
+            if (citizenTypes.includes(visa?.visaType)) {
                 state.isCitizenOrPR   = true;
-                state.citizenshipType = visa.VisaType;
-            } else if (visa?.VisaType) {
+                state.citizenshipType = visa.visaType;
+            } else if (visa?.visaType) {
                 state.isCitizenOrPR   = false;
                 state.citizenshipType = '';
             } else {
                 state.isCitizenOrPR   = null;
                 state.citizenshipType = '';
             }
-            state.hasDriverLicense = !!(emp.DriverLicense);
+            state.hasDriverLicense = !!(emp.driverLicense);
         },
         resetOnboarding() {
             return {
-                FirstName: '', LastName: '', MiddleName: '', PreferedName: '',
-                Email: '', CellPhone: '', AlternatePhone: '',
-                SSN: '', DOB: '', Gender: '',
-                DriverLicense: '', DriverLicenseExpiration: '',
-                Address: [{ AddressLine1: '', AddressLine2: '', City: '', State: '', ZipCode: '' }],
-                VisaStatus: [{ VisaType: '', ActiveFlag: true, StartDate: '', EndDate: '' }],
-                Contact: [blankEmergencyContact()],
-                PersonalDocument: [],
+                firstName: '', lastName: '', middleName: '', preferredName: '',
+                email: '', cellPhone: '', alternatePhone: '',
+                ssn: '', dob: '', gender: '',
+                driverLicense: '', driverLicenseExpiration: '',
+                address: [{ addressLine1: '', addressLine2: '', city: '', state: '', zipCode: '' }],
+                visaStatus: [{ visaType: '', activeFlag: true, startDate: '', endDate: '' }],
+                contact: [blankEmergencyContact()],
+                personalDocument: [],
                 isCitizenOrPR: null,
                 citizenshipType: '',
                 hasDriverLicense: false,

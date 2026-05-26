@@ -28,6 +28,7 @@ const NavBar = () => {
         {hrUser ? (
           <>
             <NavLink to="/hr/home">Home</NavLink>
+            <NavLink to="/hr/employees">Employee Profiles</NavLink>
             <NavLink to="/hr/visa-status">Visa Status</NavLink>
             <NavLink to="/hr/hiring">Hiring Management</NavLink>
             <NavLink to="/hr/housing">Housing</NavLink>

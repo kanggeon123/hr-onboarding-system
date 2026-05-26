@@ -3,18 +3,18 @@ import FileUpload from '../../common/FileUpload/FileUpload';
 import './DocumentCard.css';
 
 export default function DocumentCard({ doc, onUpload, onPreview, isUploaded }) {
-    const docUrl = doc.Path.startsWith('http') ? doc.Path : `${BASE_URL}${doc.Path}`;
+    const docUrl = doc.path.startsWith('http') ? doc.path : `${BASE_URL}${doc.path}`;
 
     return (
         <div className={`doc-card ${isUploaded ? 'doc-card--uploaded' : ''}`}>
             <div className="doc-card__header">
                 <div className="doc-card__title-row">
-                    <h3 className="doc-card__title">{doc.Title}</h3>
+                    <h3 className="doc-card__title">{doc.title}</h3>
                     <span className={`doc-card__badge ${!!doc.isRequired ? 'doc-card__badge--required' : 'doc-card__badge--optional'}`}>
                         {!!doc.isRequired ? 'Required' : 'Optional'}
                     </span>
                 </div>
-                {doc.Description && <p className="doc-card__desc">{doc.Description}</p>}
+                {doc.description && <p className="doc-card__desc">{doc.description}</p>}
             </div>
 
             <div className="doc-card__actions">
@@ -34,8 +34,8 @@ export default function DocumentCard({ doc, onUpload, onPreview, isUploaded }) {
                     <span className="doc-card__upload-label">Upload signed copy:</span>
                     <FileUpload
                         label={isUploaded ? 'Replace' : 'Upload Signed Copy'}
-                        title={doc.Title}
-                        onUploaded={result => onUpload(doc.Title, result)}
+                        title={doc.title}
+                        onUploaded={result => onUpload(doc.title, result)}
                     />
                 </div>
             </div>

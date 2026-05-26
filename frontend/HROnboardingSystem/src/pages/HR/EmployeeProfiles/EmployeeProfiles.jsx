@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import {
   getAllEmployees,
   searchEmployees,
+  getEmployeeByUserId,
   getEmployeeById,
   updateEmployee,
-} from "../../../services/EmployeeService";
+} from "../../../services/employeeService";
 
 import "./EmployeeProfiles.scss";
 
@@ -70,7 +71,7 @@ function EmployeeProfiles() {
   }
 
   function getEmployeeId(employee) {
-    return employee.id || employee._id || employee.employeeId;
+    return employee.Id || employee.id || employee._id || employee.employeeId;
   }
 
   function getEmployeeName(employee) {
@@ -82,11 +83,41 @@ function EmployeeProfiles() {
   }
 
   function getStartingDate(employee) {
-    return employee.startingDate || employee.startDate || "N/A";
+    return employee.StartingDate || employee.startingDate || employee.startDate || "N/A";
   }
 
   function getVisaStatus(employee) {
-    return employee.visaStatus || "N/A";
+    const visaStatus = employee.VisaStatus || employee.visaStatus;
+    if (!visaStatus) return "N/A";
+    if (Array.isArray(visaStatus)) {
+      const active = visaStatus.find((v) => v.activeFlag || v.ActiveFlag);
+      const target = active || visaStatus[0];
+      return target?.visaType || target?.VisaType || "N/A";
+    }
+    if (typeof visaStatus === "object") {
+      return visaStatus.visaType || visaStatus.VisaType || "N/A";
+    }
+    return visaStatus;
+  }
+
+  function getVisaStatusList(employee) {
+    if (!employee) return [];
+    const visaStatus = employee.VisaStatus || employee.visaStatus;
+    if (!visaStatus) return [];
+    if (Array.isArray(visaStatus)) return visaStatus;
+    if (typeof visaStatus === "object") return [visaStatus];
+    return [];
+  }
+
+  function formatDate(dateValue) {
+    if (!dateValue) return null;
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) return String(dateValue);
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
   }
 
   function getAge(dateOfBirth) {
@@ -228,6 +259,8 @@ function EmployeeProfiles() {
 
       const data = await getEmployeeById(employeeId);
 
+      console.log(data);
+
       setSelectedEmployee(data);
       setPersonalInfoForm(buildPersonalInfoForm(data));
     } catch (err) {
@@ -344,7 +377,7 @@ function EmployeeProfiles() {
           )}
 
           {!loading &&
-            currentEmployees.map((employee) => {
+            currentEmployees.map((employee, index) => {
               const employeeId = getEmployeeId(employee);
               const isSelected =
                 selectedEmployee &&
@@ -353,7 +386,7 @@ function EmployeeProfiles() {
               return (
                 <div
                   className={`employee-card ${isSelected ? "selected-card" : ""}`}
-                  key={employeeId}
+                  key={employeeId ?? index}
                 >
                   <div className="employee-card-name-section">
                     <div className="employee-avatar">
@@ -362,7 +395,7 @@ function EmployeeProfiles() {
 
                     <div className="employee-name-text">
                       <h3>{getEmployeeName(employee)}</h3>
-                      <p>{employee.email || "No email"}</p>
+                      <p>{employee.Email || employee.email || "No email"}</p>
                     </div>
                   </div>
 
@@ -373,7 +406,7 @@ function EmployeeProfiles() {
 
                   <div className="employee-card-info">
                     <span>SSN</span>
-                    <strong>{maskSsn(employee.ssn)}</strong>
+                    <strong>{maskSsn(employee.SSN || employee.Ssn || employee.ssn)}</strong>
                   </div>
 
                   <div className="employee-card-info">
@@ -832,6 +865,73 @@ function EmployeeProfiles() {
       ))}
     </div>
   </div>
+
+  {(() => {
+    const visaList = getVisaStatusList(selectedEmployee);
+    if (!visaList || visaList.length === 0) return null;
+
+    return (
+      <div className="form-section">
+        <h3>Visa Status</h3>
+        <div className="visa-status-list">
+          {visaList.map((visa, index) => {
+            const visaType = visa.visaType || visa.VisaType;
+            const activeFlag = visa.activeFlag ?? visa.ActiveFlag;
+            const startDate = visa.startDate || visa.StartDate;
+            const endDate = visa.endDate || visa.EndDate;
+            const lastModDate =
+              visa.lastModificationDate || visa.LastModificationDate;
+            const visaId = visa.id || visa.ID;
+
+            return (
+              <div className="visa-status-card" key={visaId || index}>
+                {visaType && (
+                  <div className="visa-status-row">
+                    <span className="visa-label">Visa Type</span>
+                    <span className="visa-value">{visaType}</span>
+                  </div>
+                )}
+
+                {activeFlag !== undefined && activeFlag !== null && (
+                  <div className="visa-status-row">
+                    <span className="visa-label">Status</span>
+                    <span
+                      className={`visa-badge ${
+                        activeFlag ? "visa-badge--active" : "visa-badge--inactive"
+                      }`}
+                    >
+                      {activeFlag ? "Active" : "Inactive"}
+                    </span>
+                  </div>
+                )}
+
+                {formatDate(startDate) && (
+                  <div className="visa-status-row">
+                    <span className="visa-label">Start Date</span>
+                    <span className="visa-value">{formatDate(startDate)}</span>
+                  </div>
+                )}
+
+                {formatDate(endDate) && (
+                  <div className="visa-status-row">
+                    <span className="visa-label">End Date</span>
+                    <span className="visa-value">{formatDate(endDate)}</span>
+                  </div>
+                )}
+
+                {formatDate(lastModDate) && (
+                  <div className="visa-status-row">
+                    <span className="visa-label">Last Modified</span>
+                    <span className="visa-value">{formatDate(lastModDate)}</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  })()}
 
   <div className="personal-info-actions">
     <button

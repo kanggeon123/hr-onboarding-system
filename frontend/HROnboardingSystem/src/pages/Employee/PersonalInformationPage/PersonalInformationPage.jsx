@@ -59,10 +59,10 @@ const PersonalInformationPage = () => {
     );
   }
 
-  const address = employee.Address?.[0];
-  const visa = employee.VisaStatus?.[0];
-  const emergencyContacts = employee.Contact?.filter((c) => c.Type === 'Emergency') ?? [];
-  const reference = employee.Contact?.find((c) => c.Type === 'Reference');
+  const address = employee.address?.[0];
+  const visa = employee.visaStatus?.[0];
+  const emergencyContacts = employee.contact?.filter((c) => c.type === 'Emergency') ?? [];
+  const reference = employee.contact?.find((c) => c.type === 'Reference');
 
   const formatDate = (val) => {
     if (!val) return '';
@@ -95,57 +95,57 @@ const PersonalInformationPage = () => {
 
       <Section title="Basic Information">
         <div className="section-grid">
-          <InfoField label="First Name" value={employee.FirstName} />
-          <InfoField label="Last Name" value={employee.LastName} />
-          <InfoField label="Middle Name" value={employee.MiddleName} />
-          <InfoField label="Preferred Name" value={employee.PreferedName} />
-          <InfoField label="Gender" value={employee.Gender} />
+          <InfoField label="First Name" value={employee.firstName} />
+          <InfoField label="Last Name" value={employee.lastName} />
+          <InfoField label="Middle Name" value={employee.middleName} />
+          <InfoField label="Preferred Name" value={employee.preferredName} />
+          <InfoField label="Gender" value={employee.gender} />
           <InfoField
             label="Date of Birth"
             value={
-              employee.DOB
-                ? `${formatDate(employee.DOB)}  (Age: ${calcAge(employee.DOB)})`
+              employee.dob
+                ? `${formatDate(employee.dob)}  (Age: ${calcAge(employee.dob)})`
                 : ''
             }
           />
-          <InfoField label="SSN" value={employee.SSN ? `***-**-${employee.SSN.slice(-4)}` : ''} />
+          <InfoField label="SSN" value={employee.ssn ? `***-**-${employee.ssn.slice(-4)}` : ''} />
         </div>
       </Section>
 
       <Section title="Contact Information">
         <div className="section-grid">
-          <InfoField label="Email" value={employee.Email} />
-          <InfoField label="Cell Phone" value={employee.CellPhone} />
-          <InfoField label="Alternate Phone" value={employee.AlternatePhone} />
+          <InfoField label="Email" value={employee.email} />
+          <InfoField label="Cell Phone" value={employee.cellPhone} />
+          <InfoField label="Alternate Phone" value={employee.alternatePhone} />
         </div>
       </Section>
 
       {address && (
         <Section title="Address">
           <div className="section-grid">
-            <InfoField label="Address Line 1" value={address.AddressLine1} />
-            <InfoField label="Address Line 2" value={address.AddressLine2} />
-            <InfoField label="City" value={address.City} />
-            <InfoField label="State" value={address.State} />
-            <InfoField label="Zip Code" value={address.ZipCode} />
+            <InfoField label="Address Line 1" value={address.addressLine1} />
+            <InfoField label="Address Line 2" value={address.addressLine2} />
+            <InfoField label="City" value={address.city} />
+            <InfoField label="State" value={address.state} />
+            <InfoField label="Zip Code" value={address.zipCode} />
           </div>
         </Section>
       )}
 
       <Section title="Work Authorization">
         <div className="section-grid">
-          <InfoField label="Visa / Work Auth Type" value={visa?.VisaType} />
-          <InfoField label="Start Date" value={formatDate(visa?.StartDate)} />
-          <InfoField label="End Date" value={formatDate(visa?.EndDate)} />
+          <InfoField label="Visa / Work Auth Type" value={visa?.visaType} />
+          <InfoField label="Start Date" value={formatDate(visa?.startDate)} />
+          <InfoField label="End Date" value={formatDate(visa?.endDate)} />
         </div>
       </Section>
 
       <Section title="Driver's License">
         <div className="section-grid">
-          <InfoField label="License Number" value={employee.DriverLicense || 'N/A'} />
+          <InfoField label="License Number" value={employee.driverLicense || 'N/A'} />
           <InfoField
             label="Expiration Date"
-            value={employee.DriverLicense ? formatDate(employee.DriverLicenseExpiration) : 'N/A'}
+            value={employee.driverLicense ? formatDate(employee.driverLicenseExpiration) : 'N/A'}
           />
         </div>
       </Section>
@@ -158,12 +158,12 @@ const PersonalInformationPage = () => {
                 <p className="contact-index">Contact {idx + 1}</p>
               )}
               <div className="section-grid">
-                <InfoField label="First Name" value={contact.FirstName} />
-                <InfoField label="Last Name" value={contact.LastName} />
-                <InfoField label="Middle Name" value={contact.MiddleName} />
-                <InfoField label="Relationship" value={contact.Relationship} />
-                <InfoField label="Email" value={contact.Email} />
-                <InfoField label="Phone" value={contact.CellPhone} />
+                <InfoField label="First Name" value={contact.firstName} />
+                <InfoField label="Last Name" value={contact.lastName} />
+                <InfoField label="Cell Phone" value={contact.cellPhone} />
+                <InfoField label="Alternate Phone" value={contact.alternatePhone} />
+                <InfoField label="Email" value={contact.email} />
+                <InfoField label="Relationship" value={contact.relationship} />
               </div>
             </div>
           ))}
@@ -173,12 +173,12 @@ const PersonalInformationPage = () => {
       {reference && (
         <Section title="Reference">
           <div className="section-grid">
-            <InfoField label="First Name" value={reference.FirstName} />
-            <InfoField label="Last Name" value={reference.LastName} />
-            <InfoField label="Middle Name" value={reference.MiddleName} />
-            <InfoField label="Relationship" value={reference.Relationship} />
-            <InfoField label="Email" value={reference.Email} />
-            <InfoField label="Phone" value={reference.CellPhone} />
+            <InfoField label="First Name" value={reference.firstName} />
+            <InfoField label="Last Name" value={reference.lastName} />
+            <InfoField label="Cell Phone" value={reference.cellPhone} />
+            <InfoField label="Alternate Phone" value={reference.alternatePhone} />
+            <InfoField label="Email" value={reference.email} />
+            <InfoField label="Relationship" value={reference.relationship} />
           </div>
         </Section>
       )}

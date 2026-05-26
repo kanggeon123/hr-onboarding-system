@@ -28,6 +28,11 @@ const AppRoutes = () => {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
+      <Route path="/onboarding" element={<OnboardingPage />} />
+      <Route path="/onboarding/documents" element={<DocumentPage />} />
+      <Route path="/application/status/:employeeId" element={<ApplicationStatusPage />} />
+      <Route path="/application/:employeeId/revise" element={<RevisionPage />} />
+
       <Route
         element={
           <ProtectedRoute requiredRole="EMPLOYEE">
@@ -39,6 +44,7 @@ const AppRoutes = () => {
         <Route path="/employee/personal-information" element={<PersonalInformationPage />} />
         <Route path="/employee/visa-status" element={<EmployeeVisaStatusPage />} />
         <Route path="/housing" element={<EmployeeHousingPage />} />
+        <Route path="/employee/personal-information/:employeeId" element={<EmployeePersonalInformation />} />
       </Route>
 
       <Route
@@ -57,12 +63,7 @@ const AppRoutes = () => {
         <Route path="/hr/employees" element={<EmployeeProfiles />} />
       </Route>
 
-      <Route path="/employee/personal-information/:employeeId" element={<EmployeePersonalInformation />} />
-
-      <Route path="/onboarding" element={<OnboardingPage />} />
-      <Route path="/onboarding/documents" element={<DocumentPage />} />
-      <Route path="/application/status/:employeeId" element={<ApplicationStatusPage />} />
-      <Route path="/application/:employeeId/revise" element={<RevisionPage />} />
+      
 
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />

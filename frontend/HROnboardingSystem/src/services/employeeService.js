@@ -1,7 +1,17 @@
+import { AUTH_TOKEN_KEY } from "../constants/auth";
+
 const EMPLOYEE_API_BASE_URL = "http://localhost:10000";
 
+function getAuthHeader() {
+  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function getAllEmployees() {
-  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/housing`);
+  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/housing`, {
+    headers: { ...getAuthHeader() },
+  });
+
 
   if (!response.ok) {
     throw new Error("Failed to fetch employees");
@@ -12,7 +22,10 @@ export async function getAllEmployees() {
 
 export async function searchEmployees(keyword) {
   const response = await fetch(
-    `${EMPLOYEE_API_BASE_URL}/employees/search?keyword=${encodeURIComponent(keyword)}`
+    `${EMPLOYEE_API_BASE_URL}/employees/housing/search?keyword=${encodeURIComponent(keyword)}`,
+    {
+      headers: { ...getAuthHeader() },
+    }
   );
 
   if (!response.ok) {
@@ -22,8 +35,10 @@ export async function searchEmployees(keyword) {
   return response.json();
 }
 
-export async function getEmployeeByUserId(userId) {
-  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/${userId}`);
+export async function getEmployeeById(employeeId) {
+  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/employee/${employeeId}`, {
+    headers: { ...getAuthHeader() },
+  });
 
   if (!response.ok) {
     throw new Error("Failed to fetch employee detail");
@@ -32,8 +47,22 @@ export async function getEmployeeByUserId(userId) {
   return response.json();
 }
 
-export async function getEmployeeDocuments(userId) {
-  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/${employeeId}/documents`);
+export async function getEmployeeByUserId(userId) {
+  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/${userId}`, {
+    headers: { ...getAuthHeader() },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch employee detail");
+  }
+
+  return response.json();
+}
+
+export async function getEmployeeDocuments(employeeId) {
+  const response = await fetch(`${EMPLOYEE_API_BASE_URL}/employees/${employeeId}/documents`, {
+    headers: { ...getAuthHeader() },
+  });
 
   if (!response.ok) {
     throw new Error("Failed to fetch employee documents");
@@ -47,6 +76,7 @@ export async function updateEmployee(employeeId, employeeData) {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
+      ...getAuthHeader(),
     },
     body: JSON.stringify(employeeData),
   });

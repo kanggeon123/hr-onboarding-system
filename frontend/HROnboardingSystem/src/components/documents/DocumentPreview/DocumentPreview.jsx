@@ -3,7 +3,7 @@ import './DocumentPreview.css';
 
 export default function DocumentPreview({ doc, onClose }) {
     if (!doc) return null;
-    const docUrl = doc.Path.startsWith('http') ? doc.Path : `${BASE_URL}${doc.Path}`;
+    const docUrl = doc.path.startsWith('http') ? doc.path : `${BASE_URL}${doc.path}`;
 
     // close when click outside the box
     function handleBackdrop(e) {
@@ -14,7 +14,7 @@ export default function DocumentPreview({ doc, onClose }) {
         <div className="preview-overlay" onClick={handleBackdrop}>
             <div className="preview-modal">
                 <div className="preview-modal__header">
-                    <span className="preview-modal__title">{doc.Title}</span>
+                    <span className="preview-modal__title">{doc.title}</span>
                     <button className="preview-modal__close" onClick={onClose} type="button">✕</button>
                 </div>
                 <object

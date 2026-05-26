@@ -10,7 +10,7 @@ import './EmergencyContactSection.css';
 
 export default function EmergencyContactSection({ errors = {} }) {
     const dispatch = useDispatch();
-    const contacts = useSelector(s => s.onboarding.Contact.filter(c => c.Type === 'Emergency'));
+    const contacts = useSelector(s => s.onboarding.contact.filter(c => c.type === 'Emergency'));
 
     const handle = (index, field) => e =>
         dispatch(updateEmergencyContact({ index, field, value: e.target.value }));
@@ -18,8 +18,8 @@ export default function EmergencyContactSection({ errors = {} }) {
     return (
         <section className="section-card">
             <h2 className="section-title">Emergency Contacts</h2>
-            {errors.EmergencyContact && (
-                <p className="ec-error">{errors.EmergencyContact}</p>
+            {errors.emergencyContact && (
+                <p className="ec-error">{errors.emergencyContact}</p>
             )}
             {contacts.map((contact, i) => (
                 <div key={i} className="ec-card">
@@ -36,23 +36,23 @@ export default function EmergencyContactSection({ errors = {} }) {
                         )}
                     </div>
                     <div className="section-grid">
-                        <FormField label="First Name" required error={errors[`EC_${i}_FirstName`]}>
-                            <input value={contact.FirstName} onChange={handle(i, 'FirstName')} placeholder="First Name" />
+                        <FormField label="First Name" required error={errors[`EC_${i}_firstName`]}>
+                            <input value={contact.firstName} onChange={handle(i, 'firstName')} placeholder="First Name" />
                         </FormField>
-                        <FormField label="Last Name" required error={errors[`EC_${i}_LastName`]}>
-                            <input value={contact.LastName} onChange={handle(i, 'LastName')} placeholder="Last Name" />
+                        <FormField label="Last Name" required error={errors[`EC_${i}_lastName`]}>
+                            <input value={contact.lastName} onChange={handle(i, 'lastName')} placeholder="Last Name" />
                         </FormField>
-                        <FormField label="Middle Name" error={errors[`EC_${i}_MiddleName`]}>
-                            <input value={contact.MiddleName} onChange={handle(i, 'MiddleName')} placeholder="Middle Name" />
+                        <FormField label="Cell Phone" required error={errors[`EC_${i}_cellPhone`]}>
+                            <input value={contact.cellPhone} onChange={handle(i, 'cellPhone')} placeholder="(555) 000-0000" />
                         </FormField>
-                        <FormField label="Phone" required error={errors[`EC_${i}_CellPhone`]}>
-                            <input value={contact.CellPhone} onChange={handle(i, 'CellPhone')} placeholder="(555) 000-0000" />
+                        <FormField label="Alternate Phone" error={errors[`EC_${i}_alternatePhone`]}>
+                            <input value={contact.alternatePhone} onChange={handle(i, 'alternatePhone')} placeholder="(555) 000-0000" />
                         </FormField>
-                        <FormField label="Email" error={errors[`EC_${i}_Email`]}>
-                            <input type="email" value={contact.Email} onChange={handle(i, 'Email')} placeholder="Email" />
+                        <FormField label="Email" error={errors[`EC_${i}_email`]}>
+                            <input type="email" value={contact.email} onChange={handle(i, 'email')} placeholder="Email" />
                         </FormField>
-                        <FormField label="Relationship" required error={errors[`EC_${i}_Relationship`]}>
-                            <input value={contact.Relationship} onChange={handle(i, 'Relationship')} placeholder="e.g. Spouse, Parent" />
+                        <FormField label="Relationship" required error={errors[`EC_${i}_relationship`]}>
+                            <input value={contact.relationship} onChange={handle(i, 'relationship')} placeholder="e.g. Spouse, Parent" />
                         </FormField>
                     </div>
                 </div>

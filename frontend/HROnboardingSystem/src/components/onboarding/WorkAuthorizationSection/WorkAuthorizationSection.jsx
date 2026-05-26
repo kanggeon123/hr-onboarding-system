@@ -14,32 +14,32 @@ import './WorkAuthorizationSection.css';
 
 export default function WorkAuthorizationSection({ errors = {} }) {
     const dispatch = useDispatch();
-    const { isCitizenOrPR, citizenshipType, VisaStatus } = useSelector(s => s.onboarding);
-    const visa = VisaStatus[0];
+    const { isCitizenOrPR, citizenshipType, visaStatus } = useSelector(s => s.onboarding);
+    const visa = visaStatus[0];
 
-    // dropdown selection
-    const [dropdownSelection, setDropdownSelection] = useState(visa.VisaType || '');
+    // Track the dropdown selection separately to support the "Other" option
+    const [dropdownSelection, setDropdownSelection] = useState(visa.visaType || '');
 
     function handleCitizenChange(value) {
         dispatch(setIsCitizenOrPR(value));
         if (value) {
-            dispatch(setVisaStatus({ VisaType: '', StartDate: '', EndDate: '' }));
+            dispatch(setVisaStatus({ visaType: '', startDate: '', endDate: '' }));
             setDropdownSelection('');
         }
     }
 
     function handleCitizenshipType(type) {
         dispatch(setCitizenshipType(type));
-        dispatch(setVisaStatus({ VisaType: type }));
+        dispatch(setVisaStatus({ visaType: type }));
     }
 
     function handleVisaDropdown(e) {
         const val = e.target.value;
         setDropdownSelection(val);
         if (val !== 'Other') {
-            dispatch(setVisaStatus({ VisaType: val }));
+            dispatch(setVisaStatus({ visaType: val }));
         } else {
-            dispatch(setVisaStatus({ VisaType: '' }));
+            dispatch(setVisaStatus({ visaType: '' }));
         }
     }
 
@@ -90,7 +90,7 @@ export default function WorkAuthorizationSection({ errors = {} }) {
 
             {isCitizenOrPR === false && (
                 <div className="visa-fields">
-                    <FormField label="Work Authorization Type" required error={errors.VisaType}>
+                    <FormField label="Work Authorization Type" required error={errors.visaType}>
                         <select value={dropdownSelection} onChange={handleVisaDropdown}>
                             <option value="">Select type</option>
                             {VISA_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
@@ -100,40 +100,40 @@ export default function WorkAuthorizationSection({ errors = {} }) {
                     {dropdownSelection === 'Other' && (
                         <FormField label="Specify Work Authorization" required>
                             <input
-                                value={visa.VisaType}
-                                onChange={e => dispatch(setVisaStatus({ VisaType: e.target.value }))}
+                                value={visa.visaType}
+                                onChange={e => dispatch(setVisaStatus({ visaType: e.target.value }))}
                                 placeholder="Describe your work authorization"
                             />
                         </FormField>
                     )}
 
                     <div className="section-grid">
-                        <FormField label="Start Date" required error={errors.VisaStartDate}>
+                        <FormField label="Start Date" required error={errors.visaStartDate}>
                             <input
                                 type="date"
-                                value={visa.StartDate}
-                                onChange={e => dispatch(setVisaStatus({ StartDate: e.target.value }))}
+                                value={visa.startDate}
+                                onChange={e => dispatch(setVisaStatus({ startDate: e.target.value }))}
                             />
                         </FormField>
                         <FormField
                             label={dropdownSelection === 'Other' ? 'Expiration Date' : 'End Date'}
                             required
-                            error={errors.VisaEndDate}
+                            error={errors.visaEndDate}
                         >
                             <input
                                 type="date"
-                                value={visa.EndDate}
-                                onChange={e => dispatch(setVisaStatus({ EndDate: e.target.value }))}
+                                value={visa.endDate}
+                                onChange={e => dispatch(setVisaStatus({ endDate: e.target.value }))}
                             />
                         </FormField>
                     </div>
 
-                    <FormField label="Upload Work Authorization Document" required error={errors.WorkAuthDoc}>
+                    <FormField label="Upload Work Authorization Document" required error={errors.workAuthDoc}>
                         <FileUpload
                             label="Upload Document"
                             title="WorkAuthorizationDoc"
                             onUploaded={doc => dispatch(addPersonalDocument(doc))}
-                            error={errors.WorkAuthDoc}
+                            error={errors.workAuthDoc}
                         />
                     </FormField>
                 </div>

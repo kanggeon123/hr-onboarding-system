@@ -39,7 +39,7 @@ export default function DocumentPage() {
     // whether submit
     const requiredDocs = documents.filter(d => d.isRequired === true);
     const allRequiredUploaded = requiredDocs.length > 0 &&
-        requiredDocs.every(d => uploadedTitles.has(d.Title));
+        requiredDocs.every(d => uploadedTitles.has(d.title));
 
     async function handleSubmit() {
         setSubmitting(true);
@@ -76,11 +76,11 @@ export default function DocumentPage() {
                     ) : (
                         documents.map(doc => (
                             <DocumentCard
-                                key={doc.Title}
+                                key={doc.title}
                                 doc={doc}
                                 onUpload={handleUpload}
                                 onPreview={setPreviewDoc}
-                                isUploaded={uploadedTitles.has(doc.Title)}
+                                isUploaded={uploadedTitles.has(doc.title)}
                             />
                         ))
                     )}
