@@ -5,6 +5,7 @@ import lombok.Data;
 import org.beaconfire.employee.document.VisaStatusDoc;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.util.Date;
 import java.util.List;
@@ -22,8 +23,10 @@ import java.util.List;
 
 public class Employee {
     @Id
-    private String ID;
-    private String UserID;
+    @Field("ID")
+    private String Id;
+    @Field("UserID")
+    private String UserId;
     private String FirstName;
     private String LastName;
     private String MiddleName;
@@ -38,7 +41,8 @@ public class Employee {
     private Date EndDate;
     private String DriverLicense;
     private Date DriverLicenseExpiration;
-    private String HouseID;
+    @Field("HouseID")
+    private String houseId;
     private List<ContactDoc> Contact;
     private List<AddressDoc> Address;
     private List<VisaStatusDoc> VisaStatus;

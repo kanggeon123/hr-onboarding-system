@@ -14,9 +14,9 @@ public class EmployeeOnboardingService {
     }
 
     public String createEmployee(Employee employee) {
-        employee.setID(null); // MongoDB generate
+        employee.setId(null); // MongoDB generate
         Employee saved = employeeOnboardingRepository.save(employee);
-        return saved.getID();
+        return saved.getId();
     }
 
     public Employee getEmployeeById(String id) {
@@ -29,7 +29,7 @@ public class EmployeeOnboardingService {
                 .orElseThrow(() -> new EmployeeNotFoundException(id));
 
         // PATCH: merge non-null
-        if (patch.getUserID() != null) existing.setUserID(patch.getUserID());
+        if (patch.getUserId() != null) existing.setUserId(patch.getUserId());
         if (patch.getFirstName() != null) existing.setFirstName(patch.getFirstName());
         if (patch.getLastName() != null) existing.setLastName(patch.getLastName());
         if (patch.getMiddleName() != null) existing.setMiddleName(patch.getMiddleName());
@@ -45,7 +45,7 @@ public class EmployeeOnboardingService {
         if (patch.getDriverLicense() != null) existing.setDriverLicense(patch.getDriverLicense());
         if (patch.getDriverLicenseExpiration() != null)
             existing.setDriverLicenseExpiration(patch.getDriverLicenseExpiration());
-        if (patch.getHouseID() != null) existing.setHouseID(patch.getHouseID());
+        if (patch.getHouseId() != null) existing.setHouseId(patch.getHouseId());
 
         // replace the whole list
         if (patch.getContact() != null) existing.setContact(patch.getContact());

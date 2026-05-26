@@ -19,8 +19,8 @@ public class EmployeeController {
     }
 
     @GetMapping("/{id}")
-    public EmployeeProfileResponse getEmployeeById(@PathVariable String id) {
-        return employeeService.getEmployeeProfile(id);
+    public EmployeeProfileResponse getEmployeeByUserId(@PathVariable String userId) {
+        return employeeService.getEmployeeProfile(userId);
     }
 
     @PutMapping("/{id}")

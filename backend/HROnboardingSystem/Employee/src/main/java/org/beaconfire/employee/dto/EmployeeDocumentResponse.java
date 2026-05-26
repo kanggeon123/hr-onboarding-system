@@ -16,5 +16,5 @@ public class EmployeeDocumentResponse {
     private String comment;
     private String previewUrl;
     private String downloadUrl;
-    private Date   createDate;
+    private String createDate;
 }

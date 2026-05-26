@@ -26,4 +26,6 @@ public class HouseDetailResponse {
     private List<FacilityResponse> facilities;
 
     private String userId;
+
+    private List<ResidentResponse> residents;
 }

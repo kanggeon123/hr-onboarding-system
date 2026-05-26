@@ -5,6 +5,7 @@ import org.beaconfire.employee.document.PersonalDocumentDoc;
 import org.beaconfire.employee.dto.EmployeeDocumentResponse;
 import org.beaconfire.employee.dto.RoommateResponse;
 import org.beaconfire.employee.repository.EmployeeHousingRepository;
+import org.beaconfire.employee.repository.EmployeeOnboardingRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,13 +14,16 @@ import java.util.stream.Collectors;
 @Service
 public class EmployeeHousingService {
     private final EmployeeHousingRepository employeeHousingRepository;
+    private final EmployeeOnboardingRepository employeeOnboardingRepository;
     private final S3Service s3Service;
 
     public EmployeeHousingService(
             EmployeeHousingRepository employeeHousingRepository,
+            EmployeeOnboardingRepository employeeOnboardingRepository,
             S3Service s3Service
     ) {
         this.employeeHousingRepository = employeeHousingRepository;
+        this.employeeOnboardingRepository = employeeOnboardingRepository;
         this.s3Service = s3Service;
     }
 
@@ -32,6 +36,11 @@ public class EmployeeHousingService {
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
     }
 
+    public Employee getEmployeeByUserId(String UserId) {
+        return employeeOnboardingRepository.findEmplyeeByUserId(UserId)
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
+    }
+
     public Employee createEmployee(Employee employee) {
         return employeeHousingRepository.save(employee);
     }
@@ -39,8 +48,8 @@ public class EmployeeHousingService {
     public Employee updateEmployee(String id, Employee employee) {
         Employee existingEmployee = getEmployeeById(id);
 
-        existingEmployee.setUserID(employee.getUserID());
-        existingEmployee.setHouseID(employee.getHouseID());
+        existingEmployee.setUserId(employee.getUserId());
+        existingEmployee.setHouseId(employee.getHouseId());
         existingEmployee.setFirstName(employee.getFirstName());
         existingEmployee.setLastName(employee.getLastName());
         existingEmployee.setMiddleName(employee.getMiddleName());
@@ -73,11 +82,11 @@ public class EmployeeHousingService {
     public List<RoommateResponse> getRoommates(String employeeId) {
         Employee employee = getEmployeeById(employeeId);
 
-        if (employee.getHouseID() == null) {
+        if (employee.getHouseId() == null) {
             return java.util.Collections.emptyList();
         }
 
-        return employeeHousingRepository.findByHouseIdAndIdNot(employee.getHouseID(), employeeId)
+        return employeeHousingRepository.findByHouseIdAndIdNot(employee.getHouseId(), employeeId)
                 .stream()
                 .map(this::mapToRoommateResponse)
                 .collect(Collectors.toList());
@@ -116,15 +125,15 @@ public class EmployeeHousingService {
                 document.getComment(),
                 previewUrl,
                 downloadUrl,
-                document.getCreateDate()
+                document.getCreateDate().toString()
         );
     }
 
     private RoommateResponse mapToRoommateResponse(Employee employee) {
         return new RoommateResponse(
-                employee.getID(),
-                employee.getUserID(),
-                employee.getHouseID(),
+                employee.getId(),
+                employee.getUserId(),
+                employee.getHouseId(),
                 employee.getFirstName(),
                 employee.getLastName(),
                 employee.getPreferredName(),
@@ -136,7 +145,7 @@ public class EmployeeHousingService {
     public RoommateResponse assignEmployeeToHouse(String employeeId, Long houseId) {
         Employee employee = getEmployeeById(employeeId);
 
-        employee.setHouseId(houseId);
+        employee.setHouseId(String.valueOf(houseId));
 
         Employee savedEmployee = employeeHousingRepository.save(employee);
 

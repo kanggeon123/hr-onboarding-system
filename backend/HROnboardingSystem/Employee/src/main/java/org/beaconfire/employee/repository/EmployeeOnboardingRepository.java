@@ -10,7 +10,7 @@ import java.util.Optional;
 @Repository
 public interface EmployeeOnboardingRepository extends MongoRepository<Employee, String> {
 
-    Optional<Employee> findByUserID(String userId);
+    Optional<Employee> findEmplyeeByUserId(String userId);
 
     List<Employee> findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCaseOrPreferredNameContainingIgnoreCase(
             String firstName, String lastName, String preferredName

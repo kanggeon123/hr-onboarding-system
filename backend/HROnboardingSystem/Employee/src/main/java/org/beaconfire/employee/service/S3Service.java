@@ -40,7 +40,7 @@ public class S3Service {
         GetObjectRequest getObjectRequest = GetObjectRequest.builder()
                 .bucket(bucketName)
                 .key(s3Key)
-                .responseContentDisposition("attachment; fileName=\"" + fileName + "\"")
+                .responseContentDisposition("attachment")
                 .build();
 
         GetObjectPresignRequest presignRequest = GetObjectPresignRequest.builder()

@@ -6,7 +6,9 @@ import jakarta.validation.Valid;
 import org.beaconfire.housingservice.dto.CreateHouseRequest;
 import org.beaconfire.housingservice.dto.HouseDetailResponse;
 import org.beaconfire.housingservice.dto.HouseListResponse;
+import org.beaconfire.housingservice.dto.ResidentResponse;
 import org.beaconfire.housingservice.service.HouseService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -53,5 +55,19 @@ public class HouseController {
             @Valid @RequestBody CreateHouseRequest request
     ) {
         return houseService.createHouse(request);
+    }
+
+    @GetMapping("/{houseId}/residents")
+    public ResponseEntity<List<ResidentResponse>> getResidentsByHouseId(
+            @PathVariable Long houseId
+    ) {
+        return ResponseEntity.ok(houseService.getResidentsByHouseId(houseId));
+    }
+
+    @GetMapping("/employees/{employeeId}/roommates")
+    public ResponseEntity<List<ResidentResponse>> getRoommatesByEmployeeId(
+            @PathVariable String employeeId
+    ) {
+        return ResponseEntity.ok(houseService.getRoommatesByEmployeeId(employeeId));
     }
 }

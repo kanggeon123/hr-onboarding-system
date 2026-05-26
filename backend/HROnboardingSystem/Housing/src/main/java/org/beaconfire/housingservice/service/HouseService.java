@@ -1,10 +1,7 @@
 package org.beaconfire.housingservice.service;
 
 import org.beaconfire.housingservice.document.EmployeeDocument;
-import org.beaconfire.housingservice.dto.CreateHouseRequest;
-import org.beaconfire.housingservice.dto.FacilityResponse;
-import org.beaconfire.housingservice.dto.HouseDetailResponse;
-import org.beaconfire.housingservice.dto.HouseListResponse;
+import org.beaconfire.housingservice.dto.*;
 import org.beaconfire.housingservice.entity.Facility;
 import org.beaconfire.housingservice.entity.House;
 import org.beaconfire.housingservice.entity.Landlord;
@@ -12,12 +9,18 @@ import org.beaconfire.housingservice.repository.EmployeeMongoRepository;
 import org.beaconfire.housingservice.repository.FacilityRepository;
 import org.beaconfire.housingservice.repository.HouseRepository;
 import org.beaconfire.housingservice.repository.LandlordRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class HouseService {
@@ -26,15 +29,21 @@ public class HouseService {
     private final FacilityRepository facilityRepository;
     private final LandlordRepository landlordRepository;
     private final EmployeeMongoRepository employeeMongoRepository;
+    private final RestTemplate restTemplate;
+
+    @Value("${services.employee.url}")
+    private String employeeServiceUrl;
 
     public HouseService(HouseRepository houseRepository,
                         FacilityRepository facilityRepository,
                         LandlordRepository landlordRepository,
+                        RestTemplate restTemplate,
                         EmployeeMongoRepository employeeMongoRepository) {
         this.houseRepository = houseRepository;
         this.facilityRepository = facilityRepository;
         this.landlordRepository = landlordRepository;
         this.employeeMongoRepository = employeeMongoRepository;
+        this.restTemplate = restTemplate;
     }
 
     @Transactional(readOnly = true)
@@ -55,6 +64,7 @@ public class HouseService {
         List<FacilityResponse> facilityResponses = facilities.stream()
                 .map(this::mapToFacilityResponse)
                 .toList();
+        List<ResidentResponse> residents = getResidentsByHouseId(houseId.longValue());
 
         return HouseDetailResponse.builder()
                 .houseId(house.getId())
@@ -64,7 +74,45 @@ public class HouseService {
                 .landlordPhone(house.getLandlord().getCellPhone())
                 .landlordEmail(house.getLandlord().getEmail())
                 .facilities(facilityResponses)
+                .residents(residents)
                 .build();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ResidentResponse> getResidentsByHouseId(Long houseId) {
+        houseRepository.findById(houseId.intValue())
+                .orElseThrow(() -> new RuntimeException("House not found with id: " + houseId));
+
+        ResponseEntity<ResidentResponse[]> response = restTemplate.getForEntity(
+                employeeServiceUrl + "/employees/house/" + houseId,
+                ResidentResponse[].class
+        );
+
+        ResidentResponse[] residents = response.getBody();
+
+        if (residents == null) {
+            return Collections.emptyList();
+        }
+
+        return Arrays.asList(residents);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ResidentResponse> getRoommatesByEmployeeId(String employeeId) {
+        ResponseEntity<ResidentResponse[]> response = restTemplate.getForEntity(
+                employeeServiceUrl + "/employees/" + employeeId + "/roommates",
+                ResidentResponse[].class
+        );
+
+        ResidentResponse[] roommates = response.getBody();
+
+        if (roommates == null) {
+            return Collections.emptyList();
+        }
+
+        return Arrays.stream(roommates)
+                .filter(roommate -> !employeeId.equals(roommate.getId()))
+                .collect(Collectors.toList());
     }
 
     private HouseListResponse mapToHouseListResponse(House house) {
