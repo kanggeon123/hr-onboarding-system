@@ -19,8 +19,6 @@ const NavBar = () => {
   const visaType = employee?.VisaStatus?.[0]?.VisaType;
   const showVisaPage = visaType && visaType !== 'Citizen' && visaType !== 'GreenCard';
 
-  console.log(employee);
-
   const handleLogout = () => {
     dispatch(logout());
     navigate('/login');
