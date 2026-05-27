@@ -25,7 +25,7 @@ const NavBar = () => {
   const hrUser = isHr(user.roles);
 
   const visaType = employee?.visaStatus?.[0]?.visaType;
-  const showVisaPage = visaType && visaType !== 'Citizen' && visaType !== 'GreenCard';
+  const showVisaPage = visaType && visaType !== 'Citizen' && visaType !== 'Green Card';
 
   const handleLogout = () => {
     dispatch(logout());
