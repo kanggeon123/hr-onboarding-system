@@ -6,6 +6,7 @@ import org.beaconfire.application.dto.ApiResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @FeignClient(name = "Employee")
@@ -22,4 +23,7 @@ public interface EmployeeClient {
 
     @PostMapping("/api/employees/{id}/document")
     ApiResponse<Void> addDocument(@PathVariable("id") String id, @RequestBody PersonalDocumentDoc document);
+
+    @GetMapping("/api/employees")
+    ApiResponse<List<Employee>> getAllEmployees();
 }

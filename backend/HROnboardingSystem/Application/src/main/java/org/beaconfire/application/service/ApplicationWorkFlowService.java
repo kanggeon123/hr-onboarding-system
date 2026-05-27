@@ -66,55 +66,59 @@ public class ApplicationWorkFlowService {
 
     // HR Visa Status Management
     public List<VisaStatusDto> getAllVisaStatuses() {
-        List<ApplicationWorkFlow> optRecords = applicationWorkFlowRepository.findLatestByTypePerEmployee("OPT");
+        List<Employee> allEmployees = employeeClient.getAllEmployees().getData();
 
-        return optRecords.stream().map(record -> {
-            String name = null;
+        return allEmployees.stream().map(emp -> {
+            String name = emp.getFirstName() + " " + emp.getLastName();
             String workAuth = null;
             LocalDate expDate = null;
             Long days = null;
             List<DocumentDto> documents = null;
+            Integer applicationId = null;
+            String applicationStatus = null;
 
-            Employee emp = getEmployee(record.getEmployeeId());
-            if (emp != null) {
-                name = emp.getFirstName() + " " + emp.getLastName();
-
-                if (emp.getVisaStatus() != null && !emp.getVisaStatus().isEmpty()) {
-                    VisaStatusDoc visa = emp.getVisaStatus().stream()
-                            .filter(v -> v.getActiveFlag() != null && v.getActiveFlag())
-                            .findFirst()
-                            .orElse(emp.getVisaStatus().get(0));
-                    workAuth = visa.getVisaType();
-                    if (visa.getEndDate() != null) {
-                        expDate = toLocalDate(visa.getEndDate());
-                        days = ChronoUnit.DAYS.between(LocalDate.now(), expDate);
-                    }
-                }
-
-                if (emp.getPersonalDocument() != null) {
-                    documents = emp.getPersonalDocument().stream()
-                            .map(doc -> DocumentDto.builder()
-                                    .path(doc.getPath())
-                                    .title(doc.getTitle())
-                                    .comment(doc.getComment())
-                                    .createDate(doc.getCreateDate() != null
-                                            ? toLocalDate(doc.getCreateDate())
-                                            : null)
-                                    .build())
-                            .collect(Collectors.toList());
+            if (emp.getVisaStatus() != null && !emp.getVisaStatus().isEmpty()) {
+                VisaStatusDoc visa = emp.getVisaStatus().stream()
+                        .filter(v -> v.getActiveFlag() != null && v.getActiveFlag())
+                        .findFirst()
+                        .orElse(emp.getVisaStatus().get(0));
+                workAuth = visa.getVisaType();
+                if (visa.getEndDate() != null) {
+                    expDate = toLocalDate(visa.getEndDate());
+                    days = ChronoUnit.DAYS.between(LocalDate.now(), expDate);
                 }
             }
 
+            if (emp.getPersonalDocument() != null) {
+                documents = emp.getPersonalDocument().stream()
+                        .map(doc -> DocumentDto.builder()
+                                .path(doc.getPath())
+                                .title(doc.getTitle())
+                                .comment(doc.getComment())
+                                .createDate(doc.getCreateDate() != null
+                                        ? toLocalDate(doc.getCreateDate())
+                                        : null)
+                                .build())
+                        .collect(Collectors.toList());
+            }
+
+            List<ApplicationWorkFlow> workflows = applicationWorkFlowRepository.findByEmployeeId(emp.getId());
+            if (!workflows.isEmpty()) {
+                ApplicationWorkFlow workflow = workflows.get(workflows.size() - 1);
+                applicationId = workflow.getId();
+                applicationStatus = workflow.getStatus();
+            }
+
             return VisaStatusDto.builder()
-                    .employeeId(record.getEmployeeId())
+                    .employeeId(emp.getId())
                     .name(name)
                     .workAuthorization(workAuth)
                     .expirationDate(expDate)
                     .daysLeft(days)
                     .documents(documents)
-                    .applicationId(record.getId())
-                    .applicationStatus(record.getStatus())
-                    .action(record.getStatus())
+                    .applicationId(applicationId)
+                    .applicationStatus(applicationStatus)
+                    .action(applicationStatus)
                     .build();
         }).collect(Collectors.toList());
     }

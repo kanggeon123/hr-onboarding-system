@@ -7,6 +7,7 @@ import org.beaconfire.employee.repository.EmployeeOnboardingRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class EmployeeOnboardingService {
@@ -79,6 +80,10 @@ public class EmployeeOnboardingService {
         }
         employee.getPersonalDocument().add(document);
         employeeOnboardingRepository.save(employee);
+    }
+
+    public List<Employee> getAllEmployees() {
+        return employeeOnboardingRepository.findAll();
     }
 }
 

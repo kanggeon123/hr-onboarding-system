@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -63,5 +64,11 @@ public class EmployeeOnboardingController {
             @RequestBody PersonalDocumentDoc document) {
         employeeOnboardingService.addDocument(id, document);
         return ResponseEntity.ok(new ApiResponse<>("Document added successfully", null));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<Employee>>> getAll() {
+        List<Employee> employees = employeeOnboardingService.getAllEmployees();
+        return ResponseEntity.ok(new ApiResponse<>("All employees retrieved", employees));
     }
 }
