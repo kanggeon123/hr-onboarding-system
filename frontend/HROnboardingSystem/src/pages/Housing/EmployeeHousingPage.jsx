@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   addReportComment,
   createReport,
@@ -9,9 +9,15 @@ import {
   updateReportComment,
 } from "../../services/housingService";
 
+import { fetchEmployee } from '../../store/employeeSlice/employee.slice';
+
 function EmployeeHousingPage() {
   const userId = useSelector((state) => state.user.user?.userId);
-  const [employeeId, setEmployeeId] = useState("");
+
+  const dispatch = useDispatch();
+  const employee = useSelector((state) => state.employee.employee);
+  const employeeId = employee?.id;
+
   const [house, setHouse] = useState(null);
   const [reports, setReports] = useState([]);
   const [selectedReport, setSelectedReport] = useState(null);
@@ -27,6 +33,7 @@ function EmployeeHousingPage() {
     facilityId: "",
     title: "",
     description: "",
+    employeeId: ""
   });
 
   const [commentText, setCommentText] = useState("");
@@ -39,6 +46,13 @@ function EmployeeHousingPage() {
   useEffect(() => {
     loadEmployeeHousing();
   }, []);
+
+  useEffect(() => {
+    if (userId) {
+      dispatch(fetchEmployee(userId));
+    }
+  }, [userId, dispatch]);
+
 
   async function loadEmployeeHousing(pageNumber = 0) {
     try {
@@ -53,7 +67,6 @@ function EmployeeHousingPage() {
         5,
       );
 
-      setEmployeeId(houseData.employeeId || "");
       setHouse(houseData);
       setReports(reportData.content || []);
 
@@ -78,7 +91,6 @@ function EmployeeHousingPage() {
       [name]: value,
     });
   }
-
   async function handleCreateReport(event) {
     event.preventDefault();
 
