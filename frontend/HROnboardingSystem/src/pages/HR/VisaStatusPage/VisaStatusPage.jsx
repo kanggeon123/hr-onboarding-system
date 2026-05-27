@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { getAllVisaStatuses, updateApplicationStatus } from '../../../services/api';
 import './VisaStatusPage.scss';
 
@@ -76,8 +76,8 @@ const VisaStatusPage = () => {
                     </thead>
                     <tbody>
                         {statuses.map(app => (
-                            <>
-                                <tr key={app.applicationId}>
+                            <React.Fragment key={app.employeeId}>
+                                <tr>
                                     <td>{app.name || 'N/A'}</td>
                                     <td>{app.workAuthorization || 'N/A'}</td>
                                     <td>{app.expirationDate || 'N/A'}</td>
@@ -147,7 +147,7 @@ const VisaStatusPage = () => {
                                         </td>
                                     </tr>
                                 )}
-                            </>
+                            </React.Fragment>   
                         ))}
                     </tbody>
                 </table>
