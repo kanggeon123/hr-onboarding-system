@@ -25,7 +25,7 @@ import { useSelector } from 'react-redux';
 
 const AppRoutes = () => {
   const VisaRouteGuard = () => {
-    const visaType = useSelector(state => state.employee.employee?.VisaStatus?.[0]?.VisaType);
+    const visaType = useSelector(state => state.employee.employee?.visaStatus?.[0]?.visaType);
     if (!visaType || visaType === 'Citizen' || visaType === 'GreenCard') {
       return <Navigate to="/employee/home" replace />;
     }

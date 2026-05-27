@@ -1,22 +1,28 @@
 package com.beaconfire.hiring.document;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import lombok.Data;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.util.Date;
 
 @Data
-@JsonAutoDetect(
-        fieldVisibility = JsonAutoDetect.Visibility.ANY,
-        getterVisibility = JsonAutoDetect.Visibility.NONE,
-        setterVisibility = JsonAutoDetect.Visibility.NONE,
-        isGetterVisibility = JsonAutoDetect.Visibility.NONE
-)
 public class VisaStatusDoc {
-    private String ID;
-    private String VisaType;
-    private Boolean ActiveFlag;
-    private Date StartDate;
-    private Date EndDate;
-    private Date LastModificationDate;
+
+    @Field("ID")
+    private String id;
+
+    @Field("VisaType")
+    private String visaType;
+
+    @Field("ActiveFlag")
+    private Boolean activeFlag;
+
+    @Field("StartDate")
+    private Date startDate;
+
+    @Field("EndDate")
+    private Date endDate;
+
+    @Field("LastModificationDate")
+    private Date lastModificationDate;
 }

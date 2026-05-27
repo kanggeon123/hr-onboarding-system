@@ -17,7 +17,8 @@ public class RegistrationTokenService {
     private final HiringProperties properties;
 
     public RegistrationTokenService(RegistrationTokenRepository tokenRepository,
-                                    EmailService emailService, EmailRabbitMQService emailRabbitMQService,
+                                    // EmailService emailService,
+                                    EmailRabbitMQService emailRabbitMQService,
                                     HiringProperties properties) {
         this.tokenRepository = tokenRepository;
         this.emailRabbitMQService = emailRabbitMQService;
@@ -29,7 +30,7 @@ public class RegistrationTokenService {
         String tokenValue = UUID.randomUUID().toString();
         LocalDateTime expiresAt = LocalDateTime.now().plusHours(properties.getRegistrationTokenHours());
 
-        System.out.println(userId);
+        // System.out.println(userId);
 
         RegistrationToken token = RegistrationToken.builder()
                 .token(tokenValue)

@@ -12,6 +12,7 @@ import com.beaconfire.hiring.exception.ResourceNotFoundException;
 import com.beaconfire.hiring.repository.ApplicationWorkFlowRepository;
 import com.beaconfire.hiring.repository.EmployeeRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +37,8 @@ public class ApplicationReviewService {
     public ApplicationReviewService(ApplicationWorkFlowRepository workFlowRepo,
                                     EmployeeRepository employeeRepo,
                                     ApplicationMapper mapper,
-                                    EmailService emailService, EmailRabbitMQService emailRabbitMQService,
+                                    // EmailService emailService,
+                                    EmailRabbitMQService emailRabbitMQService,
                                     HiringProperties properties) {
         this.workFlowRepo = workFlowRepo;
         this.employeeRepo = employeeRepo;
@@ -113,7 +115,7 @@ public class ApplicationReviewService {
 
         Employee emp = findEmployee(app.getEmployeeID());
         String revisionUrl = properties.getFrontendBaseUrl()
-                + "/application/" + emp.getID() + "/revise";
+                + "/application/" + emp.getId() + "/revise";
         emailRabbitMQService.sendRejectionEmail(emp.getEmail(), comment, revisionUrl);
         log.info("Application {} REJECTED; notification sent to {}", id, emp.getEmail());
 
@@ -153,7 +155,7 @@ public class ApplicationReviewService {
             throw new ResourceNotFoundException("Document not found: " + documentId);
         }
         return emp.getPersonalDocument().stream()
-                .filter(doc -> documentId.equals(doc.getID()))
+                .filter(doc -> documentId.equals(doc.getId()))
                 .findFirst()
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + documentId));
     }

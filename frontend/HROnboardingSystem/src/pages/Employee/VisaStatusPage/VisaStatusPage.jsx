@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { getVisaStatus, uploadOPTDocument, createVisaApplication } from "../../../services/visaStatusService";
+import { getVisaStatus, uploadOPTDocument, createVisaApplication } from "../../../services/api";
 import { fetchEmployee } from "../../../store/employeeSlice/employee.slice";
 
 import './VisaStatusPage.scss';
@@ -27,7 +27,7 @@ const ApplicationSteps = () => {
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const dispatch = useDispatch();
-    const employeeId = useSelector(state => state.employee.employee?.ID);
+    const employeeId = useSelector(state => state.employee.employee?.id);
     const userId = useSelector(state => state.user.user?.userId);
     const fileInputRef = useRef(null);
 
@@ -177,7 +177,7 @@ const ApplicationSteps = () => {
 };
 
 const ApplicationFiles = () => {
-    const documents = useSelector(state => state.employee.employee?.PersonalDocument || []);
+    const documents = useSelector(state => state.employee.employee?.personalDocument || []);
     const [previewDoc, setPreviewDoc] = useState(null);
 
     const sortedDocs = [...documents].sort((a, b) => 

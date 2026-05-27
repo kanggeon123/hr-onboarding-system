@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { getEmployeeByUserId } from '../../services/visaStatusService';
+import { getEmployeeByUserId } from '../../services/api';
 
 export const fetchEmployee = createAsyncThunk(
   'employee/fetchEmployee',

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getAllVisaStatuses, updateApplicationStatus } from '../../../services/visaStatusService';
+import { getAllVisaStatuses, updateApplicationStatus } from '../../../services/api';
 import './VisaStatusPage.scss';
 
 const VisaStatusPage = () => {

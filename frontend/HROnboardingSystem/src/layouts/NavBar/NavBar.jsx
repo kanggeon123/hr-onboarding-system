@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../store/userSlice/user.slice';
+import { fetchEmployee } from '../../store/employeeSlice/employee.slice';
 import { isHr } from '../../constants/auth';
 import './NavBar.scss';
 
@@ -10,13 +12,19 @@ const NavBar = () => {
   const { user, isAuthenticated } = useSelector((state) => state.user);
   const employee = useSelector((state) => state.employee.employee);
 
+  useEffect(() => {
+    if (user?.userId) {
+      dispatch(fetchEmployee(user.userId));
+    }
+  }, [user, dispatch]);
+
   if (!isAuthenticated || !user) {
     return null;
   }
 
   const hrUser = isHr(user.roles);
 
-  const visaType = employee?.VisaStatus?.[0]?.VisaType;
+  const visaType = employee?.visaStatus?.[0]?.visaType;
   const showVisaPage = visaType && visaType !== 'Citizen' && visaType !== 'GreenCard';
 
   const handleLogout = () => {
@@ -41,7 +49,7 @@ const NavBar = () => {
           <>
             <NavLink to="/employee/home">Home</NavLink>
             <NavLink to="/employee/personal-information">Personal Information</NavLink>
-            <NavLink to="/employee/visa-status">Visa Status</NavLink>
+            {showVisaPage && <NavLink to="/employee/visa-status">Visa Status</NavLink>}
             <NavLink to="/housing">Housing</NavLink>
           </>
         )}

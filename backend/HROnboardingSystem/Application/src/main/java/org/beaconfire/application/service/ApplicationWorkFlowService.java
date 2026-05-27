@@ -155,6 +155,7 @@ public class ApplicationWorkFlowService {
         workflow.setEmployeeId(employeeId);
         workflow.setApplicationType(applicationType);
         workflow.setStatus(status.name());
+        workflow.setLastModificationDate(LocalDateTime.now());
         return applicationWorkFlowRepository.save(workflow);
     }
 

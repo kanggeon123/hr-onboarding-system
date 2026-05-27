@@ -153,7 +153,7 @@ class OnboardingServiceTest {
                                               String type, String comment) {
         ApplicationWorkFlow w = new ApplicationWorkFlow();
         w.setEmployeeId(employeeId);
-        w.setStatus(ApplicationStatus.valueOf(status));
+        w.setStatus(status);
         w.setApplicationType(type);
         w.setComment(comment);
         w.setCreateDate(LocalDateTime.now());

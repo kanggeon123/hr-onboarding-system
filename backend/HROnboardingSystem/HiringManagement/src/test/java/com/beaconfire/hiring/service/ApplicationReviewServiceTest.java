@@ -1,22 +1,22 @@
 package com.beaconfire.hiring.service;
 
+import com.beaconfire.hiring.config.HiringProperties;
+import com.beaconfire.hiring.document.Employee;
+import com.beaconfire.hiring.document.PersonalDocumentDoc;
 import com.beaconfire.hiring.dto.ApplicationDetailResponse;
 import com.beaconfire.hiring.dto.ApplicationSummaryResponse;
 import com.beaconfire.hiring.dto.DecisionResponse;
-import com.beaconfire.hiring.entity.ApplicationDocument;
-import com.beaconfire.hiring.entity.OnboardingApplication;
+import com.beaconfire.hiring.entity.ApplicationWorkFlow;
 import com.beaconfire.hiring.enums.ApplicationStatus;
-import com.beaconfire.hiring.enums.ApplicationType;
 import com.beaconfire.hiring.exception.ResourceNotFoundException;
-import com.beaconfire.hiring.repository.OnboardingApplicationRepository;
+import com.beaconfire.hiring.repository.ApplicationWorkFlowRepository;
+import com.beaconfire.hiring.repository.EmployeeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +24,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -32,175 +33,253 @@ import static org.mockito.Mockito.when;
 class ApplicationReviewServiceTest {
 
     @Mock
-    private OnboardingApplicationRepository applicationRepository;
+    private ApplicationWorkFlowRepository workFlowRepo;
 
     @Mock
-    private EmailService emailService;
+    private EmployeeRepository employeeRepo;
+
+    @Mock
+    private EmailRabbitMQService emailRabbitMQService;
 
     private ApplicationReviewService service;
 
     @BeforeEach
     void setUp() {
-        service = new ApplicationReviewService(applicationRepository, new ApplicationMapper(), emailService);
+        HiringProperties properties = new HiringProperties();
+        service = new ApplicationReviewService(workFlowRepo, employeeRepo, new ApplicationMapper(),
+                emailRabbitMQService, properties);
     }
 
+    // -----------------------------------------------------------------------
+    // getOngoingApplications
+    // -----------------------------------------------------------------------
+
     @Test
-    void getOngoingApplications_filtersCompletedAndSortsNewestFirst() {
-        OnboardingApplication olderOpen = application("open-old", "Amy", "Chen", ApplicationStatus.OPEN,
-                LocalDateTime.of(2026, 5, 20, 10, 0));
-        OnboardingApplication newerRejected = application("rejected-new", "Brian", "Patel", ApplicationStatus.REJECTED,
-                LocalDateTime.of(2026, 5, 24, 13, 0));
-        OnboardingApplication completed = application("completed", "Done", "User", ApplicationStatus.COMPLETED,
-                LocalDateTime.of(2026, 5, 25, 13, 0));
-        when(applicationRepository.findAll()).thenReturn(List.of(olderOpen, completed, newerRejected));
+    void getOngoingApplications_returnsPendingApplicationsMappedToSummary() {
+        ApplicationWorkFlow app1 = workFlow(1, "emp-1", "PENDING", null);
+        ApplicationWorkFlow app2 = workFlow(2, "emp-2", "PENDING", null);
+        Employee emp1 = employee("emp-1", "Amy", "Chen", "amy@example.com");
+        Employee emp2 = employee("emp-2", "Brian", "Patel", "brian@example.com");
+
+        when(workFlowRepo.findByStatus("PENDING")).thenReturn(List.of(app1, app2));
+        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp1));
+        when(employeeRepo.findById("emp-2")).thenReturn(Optional.of(emp2));
 
         List<ApplicationSummaryResponse> result = service.getOngoingApplications();
 
+        assertThat(result).hasSize(2);
         assertThat(result).extracting(ApplicationSummaryResponse::id)
-                .containsExactly("rejected-new", "open-old");
+                .containsExactlyInAnyOrder("1", "2");
+        assertThat(result).extracting(ApplicationSummaryResponse::status)
+                .containsOnly(ApplicationStatus.PENDING);
     }
 
     @Test
-    void getApplication_normalizesMissingValuesAndDocumentDefaults() {
-        OnboardingApplication app = OnboardingApplication.builder()
-                .id("app-1")
-                .firstName("Charles")
-                .lastName("Liu")
-                .email("charles@example.com")
-                .documents(new ArrayList<>(List.of(ApplicationDocument.builder()
-                        .title("Passport")
-                        .path("docs/passport.pdf")
-                        .build())))
-                .build();
-        when(applicationRepository.findById("app-1")).thenReturn(Optional.of(app));
+    void getOngoingApplications_whenNoPendingApplications_returnsEmptyList() {
+        when(workFlowRepo.findByStatus("PENDING")).thenReturn(List.of());
 
-        ApplicationDetailResponse result = service.getApplication("app-1");
+        List<ApplicationSummaryResponse> result = service.getOngoingApplications();
 
-        assertThat(result.status()).isEqualTo(ApplicationStatus.OPEN);
-        assertThat(result.applicationType()).isEqualTo(ApplicationType.ONBOARDING);
-        assertThat(result.createdAt()).isNotNull();
-        assertThat(result.lastModificationDate()).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    // -----------------------------------------------------------------------
+    // getApplication
+    // -----------------------------------------------------------------------
+
+    @Test
+    void getApplication_returnsDetailWithDocuments() {
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
+        PersonalDocumentDoc doc = personalDocument("doc-1", "Passport", "docs/passport.pdf");
+        Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
+        emp.setPersonalDocument(new ArrayList<>(List.of(doc)));
+
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
+        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp));
+
+        ApplicationDetailResponse result = service.getApplication("1");
+
+        assertThat(result.id()).isEqualTo("1");
+        assertThat(result.firstName()).isEqualTo("Charles");
+        assertThat(result.lastName()).isEqualTo("Liu");
+        assertThat(result.email()).isEqualTo("charles@example.com");
+        assertThat(result.status()).isEqualTo(ApplicationStatus.PENDING);
         assertThat(result.documents()).hasSize(1);
-        assertThat(result.documents().get(0).id()).isNotBlank();
-        assertThat(result.documents().get(0).required()).isFalse();
+        assertThat(result.documents().get(0).title()).isEqualTo("Passport");
     }
 
     @Test
-    void addApplicationComment_savesCommentAndUpdatesModificationDate() {
-        OnboardingApplication app = application("app-1", "Charles", "Liu", ApplicationStatus.OPEN,
-                LocalDateTime.of(2026, 5, 20, 10, 0));
-        when(applicationRepository.findById("app-1")).thenReturn(Optional.of(app));
-        when(applicationRepository.save(any(OnboardingApplication.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    void getApplication_whenIdIsNotInteger_throwsResourceNotFound() {
+        assertThatThrownBy(() -> service.getApplication("not-an-int"))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(workFlowRepo, never()).findById(any());
+    }
 
-        ApplicationDetailResponse result = service.addApplicationComment("app-1", "Please fix address");
+    @Test
+    void getApplication_whenWorkFlowMissing_throwsResourceNotFound() {
+        when(workFlowRepo.findById(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.getApplication("99"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("ApplicationWorkFlow");
+    }
+
+    // -----------------------------------------------------------------------
+    // addApplicationComment
+    // -----------------------------------------------------------------------
+
+    @Test
+    void addApplicationComment_savesCommentAndReturnsUpdatedDetail() {
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
+        Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
+
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
+        when(workFlowRepo.save(any(ApplicationWorkFlow.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp));
+
+        ApplicationDetailResponse result = service.addApplicationComment("1", "Please fix address");
 
         assertThat(result.hrComment()).isEqualTo("Please fix address");
-        ArgumentCaptor<OnboardingApplication> captor = ArgumentCaptor.forClass(OnboardingApplication.class);
-        verify(applicationRepository).save(captor.capture());
-        assertThat(captor.getValue().getHrComment()).isEqualTo("Please fix address");
-        assertThat(captor.getValue().getLastModificationDate()).isAfter(LocalDateTime.of(2026, 5, 20, 10, 0));
+        assertThat(app.getComment()).isEqualTo("Please fix address");
+        verify(workFlowRepo).save(app);
     }
 
-    @Test
-    void addDocumentComment_updatesMatchingDocument() {
-        ApplicationDocument document = ApplicationDocument.builder()
-                .id("doc-1")
-                .title("I-20")
-                .path("docs/i20.pdf")
-                .required(true)
-                .build();
-        OnboardingApplication app = application("app-1", "Charles", "Liu", ApplicationStatus.OPEN,
-                LocalDateTime.of(2026, 5, 20, 10, 0));
-        app.setDocuments(new ArrayList<>(List.of(document)));
-        when(applicationRepository.findById("app-1")).thenReturn(Optional.of(app));
-        when(applicationRepository.save(any(OnboardingApplication.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    // -----------------------------------------------------------------------
+    // addDocumentComment
+    // -----------------------------------------------------------------------
 
-        ApplicationDetailResponse result = service.addDocumentComment("app-1", "doc-1", "Wrong file");
+    @Test
+    void addDocumentComment_updatesMatchingDocumentComment() {
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
+        PersonalDocumentDoc doc = personalDocument("doc-1", "I-20", "docs/i20.pdf");
+        Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
+        emp.setPersonalDocument(new ArrayList<>(List.of(doc)));
+
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
+        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp));
+        when(employeeRepo.save(any(Employee.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        ApplicationDetailResponse result = service.addDocumentComment("1", "doc-1", "Wrong file");
 
         assertThat(result.documents()).hasSize(1);
         assertThat(result.documents().get(0).hrComment()).isEqualTo("Wrong file");
+        verify(employeeRepo).save(emp);
     }
 
     @Test
     void addDocumentComment_whenDocumentMissing_throwsResourceNotFound() {
-        OnboardingApplication app = application("app-1", "Charles", "Liu", ApplicationStatus.OPEN,
-                LocalDateTime.of(2026, 5, 20, 10, 0));
-        app.setDocuments(new ArrayList<>());
-        when(applicationRepository.findById("app-1")).thenReturn(Optional.of(app));
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
+        Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
+        emp.setPersonalDocument(new ArrayList<>());
 
-        assertThatThrownBy(() -> service.addDocumentComment("app-1", "missing-doc", "Wrong file"))
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
+        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp));
+
+        assertThatThrownBy(() -> service.addDocumentComment("1", "missing-doc", "Wrong file"))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Document not found");
-        verify(applicationRepository, never()).save(any());
+        verify(employeeRepo, never()).save(any());
+    }
+
+    // -----------------------------------------------------------------------
+    // approve
+    // -----------------------------------------------------------------------
+
+    @Test
+    void approve_marksApprovedSavesAndEmailsEmployee() {
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
+        Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
+
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
+        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp));
+
+        DecisionResponse response = service.approve("1");
+
+        assertThat(response.applicationId()).isEqualTo("1");
+        assertThat(response.status()).isEqualTo(ApplicationStatus.APPROVED);
+        assertThat(response.message()).containsIgnoringCase("approved");
+        assertThat(app.getStatus()).isEqualTo("APPROVED");
+        verify(workFlowRepo).save(app);
+        verify(emailRabbitMQService).sendApprovalEmail("charles@example.com");
     }
 
     @Test
-    void approve_marksCompletedSavesAndEmailsEmployee() {
-        OnboardingApplication app = application("app-1", "Charles", "Liu", ApplicationStatus.OPEN,
-                LocalDateTime.of(2026, 5, 20, 10, 0));
-        app.setEmail("charles@example.com");
-        when(applicationRepository.findById("app-1")).thenReturn(Optional.of(app));
+    void approve_whenApplicationNotPending_throwsIllegalStateAndDoesNotEmail() {
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "APPROVED", null);
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
 
-        DecisionResponse response = service.approve("app-1");
-
-        assertThat(response.applicationId()).isEqualTo("app-1");
-        assertThat(response.status()).isEqualTo(ApplicationStatus.COMPLETED);
-        assertThat(response.message()).contains("approved");
-        verify(applicationRepository).save(app);
-        verify(emailService).sendApplicationDecisionEmail(
-                "charles@example.com", "APPROVED", "Your onboarding application has been approved.");
+        assertThatThrownBy(() -> service.approve("1"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("not PENDING");
+        verify(workFlowRepo, never()).save(any());
+        verify(emailRabbitMQService, never()).sendApprovalEmail(any());
     }
+
+    // -----------------------------------------------------------------------
+    // reject
+    // -----------------------------------------------------------------------
 
     @Test
     void reject_marksRejectedSavesCommentAndEmailsEmployee() {
-        OnboardingApplication app = application("app-1", "Charles", "Liu", ApplicationStatus.OPEN,
-                LocalDateTime.of(2026, 5, 20, 10, 0));
-        app.setEmail("charles@example.com");
-        when(applicationRepository.findById("app-1")).thenReturn(Optional.of(app));
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
+        Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
 
-        DecisionResponse response = service.reject("app-1", "Missing driver's license");
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
+        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp));
 
-        assertThat(response.applicationId()).isEqualTo("app-1");
+        DecisionResponse response = service.reject("1", "Missing driver's license");
+
+        assertThat(response.applicationId()).isEqualTo("1");
         assertThat(response.status()).isEqualTo(ApplicationStatus.REJECTED);
-        assertThat(app.getHrComment()).isEqualTo("Missing driver's license");
-        verify(applicationRepository).save(app);
-        verify(emailService).sendApplicationDecisionEmail("charles@example.com", "REJECTED", "Missing driver's license");
+        assertThat(app.getStatus()).isEqualTo("REJECTED");
+        assertThat(app.getComment()).isEqualTo("Missing driver's license");
+        verify(workFlowRepo).save(app);
+        verify(emailRabbitMQService).sendRejectionEmail(
+                eq("charles@example.com"),
+                eq("Missing driver's license"),
+                any(String.class));
     }
 
     @Test
-    void approve_whenApplicationAlreadyCompleted_throwsAndDoesNotEmail() {
-        OnboardingApplication app = application("app-1", "Charles", "Liu", ApplicationStatus.COMPLETED,
-                LocalDateTime.of(2026, 5, 20, 10, 0));
-        when(applicationRepository.findById("app-1")).thenReturn(Optional.of(app));
+    void reject_whenApplicationNotPending_throwsIllegalStateAndDoesNotEmail() {
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "REJECTED", null);
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
 
-        assertThatThrownBy(() -> service.approve("app-1"))
+        assertThatThrownBy(() -> service.reject("1", "some reason"))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("Completed applications cannot be changed");
-        verify(applicationRepository, never()).save(any());
-        verify(emailService, never()).sendApplicationDecisionEmail(any(), any(), any());
+                .hasMessageContaining("not PENDING");
+        verify(workFlowRepo, never()).save(any());
+        verify(emailRabbitMQService, never()).sendRejectionEmail(any(), any(), any());
     }
 
-    @Test
-    void getApplication_whenApplicationMissing_throwsResourceNotFound() {
-        when(applicationRepository.findById("missing")).thenReturn(Optional.empty());
+    // -----------------------------------------------------------------------
+    // Helper builders
+    // -----------------------------------------------------------------------
 
-        assertThatThrownBy(() -> service.getApplication("missing"))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("Application not found");
+    private ApplicationWorkFlow workFlow(int id, String employeeId, String status, String comment) {
+        ApplicationWorkFlow app = new ApplicationWorkFlow();
+        app.setId(id);
+        app.setEmployeeID(employeeId);
+        app.setStatus(status);
+        app.setComment(comment);
+        app.setApplicationType("ONBOARDING");
+        return app;
     }
 
-    private OnboardingApplication application(String id, String firstName, String lastName,
-                                             ApplicationStatus status, LocalDateTime modified) {
-        return OnboardingApplication.builder()
+    private Employee employee(String id, String firstName, String lastName, String email) {
+        return Employee.builder()
                 .id(id)
                 .firstName(firstName)
                 .lastName(lastName)
-                .email(firstName.toLowerCase() + "@example.com")
-                .status(status)
-                .applicationType(ApplicationType.ONBOARDING)
-                .createdAt(modified.minusDays(1))
-                .lastModificationDate(modified)
-                .documents(new ArrayList<>())
+                .email(email)
                 .build();
+    }
+
+    private PersonalDocumentDoc personalDocument(String id, String title, String path) {
+        PersonalDocumentDoc doc = new PersonalDocumentDoc();
+        doc.setId(id);
+        doc.setTitle(title);
+        doc.setPath(path);
+        return doc;
     }
 }
