@@ -11,11 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
 
-/**
- * JWT service for the Gateway layer.
- * Validates and parses JWT tokens without any database access.
- * Uses the same secret key as the Auth service to verify token signatures.
- */
 @Service
 public class JwtService {
 
@@ -36,10 +31,6 @@ public class JwtService {
         signingKey = Keys.hmacShaKeyFor(keyBytes);
     }
 
-    /**
-     * Parse and return all claims from a JWT token.
-     * Throws an exception if the token is invalid or expired.
-     */
     public Claims parseClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(signingKey)
@@ -48,9 +39,6 @@ public class JwtService {
                 .getBody();
     }
 
-    /**
-     * Check whether a JWT token is valid (correctly signed and not expired).
-     */
     public boolean isTokenValid(String token) {
         try {
             Claims claims = parseClaims(token);
@@ -60,9 +48,7 @@ public class JwtService {
         }
     }
 
-    /**
-     * Extract the username (subject) from a JWT token.
-     */
+
     public String extractUsername(String token) {
         return parseClaims(token).getSubject();
     }

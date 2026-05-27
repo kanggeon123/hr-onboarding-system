@@ -57,8 +57,8 @@ class DocumentControllerTest {
                 .andExpect(jsonPath("$.message").value("Files uploaded successfully"))
                 .andExpect(jsonPath("$.data.PersonalDocument").isArray())
                 .andExpect(jsonPath("$.data.PersonalDocument.length()").value(2))
-                .andExpect(jsonPath("$.data.PersonalDocument[0].Title").value("resume.pdf"))
-                .andExpect(jsonPath("$.data.PersonalDocument[1].Title").value("photo.png"));
+                .andExpect(jsonPath("$.data.PersonalDocument[0].title").value("resume.pdf"))
+                .andExpect(jsonPath("$.data.PersonalDocument[1].title").value("photo.png"));
     }
 
 
@@ -76,9 +76,9 @@ class DocumentControllerTest {
                 .andExpect(jsonPath("$.message").value("Documents retrieved successfully"))
                 .andExpect(jsonPath("$.data.DigitalDocument").isArray())
                 .andExpect(jsonPath("$.data.DigitalDocument.length()").value(2))
-                .andExpect(jsonPath("$.data.DigitalDocument[0].Type").value("W4"))
-                .andExpect(jsonPath("$.data.DigitalDocument[0].Title").value("W4 Form"))
-                .andExpect(jsonPath("$.data.DigitalDocument[1].Type").value("I9"));
+                .andExpect(jsonPath("$.data.DigitalDocument[0].type").value("W4"))
+                .andExpect(jsonPath("$.data.DigitalDocument[0].title").value("W4 Form"))
+                .andExpect(jsonPath("$.data.DigitalDocument[1].type").value("I9"));
     }
 
     private DigitalDocument buildDoc(int id, String type, String description,
