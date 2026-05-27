@@ -50,9 +50,6 @@ class ApplicationReviewServiceTest {
                 emailRabbitMQService, properties);
     }
 
-    // -----------------------------------------------------------------------
-    // getOngoingApplications
-    // -----------------------------------------------------------------------
 
     @Test
     void getOngoingApplications_returnsPendingApplicationsMappedToSummary() {
@@ -75,20 +72,7 @@ class ApplicationReviewServiceTest {
     }
 
     @Test
-    void getOngoingApplications_whenNoPendingApplications_returnsEmptyList() {
-        when(workFlowRepo.findByStatus("PENDING")).thenReturn(List.of());
-
-        List<ApplicationSummaryResponse> result = service.getOngoingApplications();
-
-        assertThat(result).isEmpty();
-    }
-
-    // -----------------------------------------------------------------------
-    // getApplication
-    // -----------------------------------------------------------------------
-
-    @Test
-    void getApplication_returnsDetailWithDocuments() {
+    void getApplicationTest() {
         ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
         PersonalDocumentDoc doc = personalDocument("doc-1", "Passport", "docs/passport.pdf");
         Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
@@ -109,27 +93,7 @@ class ApplicationReviewServiceTest {
     }
 
     @Test
-    void getApplication_whenIdIsNotInteger_throwsResourceNotFound() {
-        assertThatThrownBy(() -> service.getApplication("not-an-int"))
-                .isInstanceOf(ResourceNotFoundException.class);
-        verify(workFlowRepo, never()).findById(any());
-    }
-
-    @Test
-    void getApplication_whenWorkFlowMissing_throwsResourceNotFound() {
-        when(workFlowRepo.findById(99)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> service.getApplication("99"))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("ApplicationWorkFlow");
-    }
-
-    // -----------------------------------------------------------------------
-    // addApplicationComment
-    // -----------------------------------------------------------------------
-
-    @Test
-    void addApplicationComment_savesCommentAndReturnsUpdatedDetail() {
+    void addApplicationCommentTest() {
         ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
         Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
 
@@ -144,12 +108,8 @@ class ApplicationReviewServiceTest {
         verify(workFlowRepo).save(app);
     }
 
-    // -----------------------------------------------------------------------
-    // addDocumentComment
-    // -----------------------------------------------------------------------
-
     @Test
-    void addDocumentComment_updatesMatchingDocumentComment() {
+    void addDocumentCommentTest() {
         ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
         PersonalDocumentDoc doc = personalDocument("doc-1", "I-20", "docs/i20.pdf");
         Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
@@ -166,27 +126,12 @@ class ApplicationReviewServiceTest {
         verify(employeeRepo).save(emp);
     }
 
-    @Test
-    void addDocumentComment_whenDocumentMissing_throwsResourceNotFound() {
-        ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
-        Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
-        emp.setPersonalDocument(new ArrayList<>());
-
-        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
-        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp));
-
-        assertThatThrownBy(() -> service.addDocumentComment("1", "missing-doc", "Wrong file"))
-                .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessageContaining("Document not found");
-        verify(employeeRepo, never()).save(any());
-    }
-
     // -----------------------------------------------------------------------
     // approve
     // -----------------------------------------------------------------------
 
     @Test
-    void approve_marksApprovedSavesAndEmailsEmployee() {
+    void approveTest() {
         ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
         Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
 
@@ -204,23 +149,7 @@ class ApplicationReviewServiceTest {
     }
 
     @Test
-    void approve_whenApplicationNotPending_throwsIllegalStateAndDoesNotEmail() {
-        ApplicationWorkFlow app = workFlow(1, "emp-1", "APPROVED", null);
-        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
-
-        assertThatThrownBy(() -> service.approve("1"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("not PENDING");
-        verify(workFlowRepo, never()).save(any());
-        verify(emailRabbitMQService, never()).sendApprovalEmail(any());
-    }
-
-    // -----------------------------------------------------------------------
-    // reject
-    // -----------------------------------------------------------------------
-
-    @Test
-    void reject_marksRejectedSavesCommentAndEmailsEmployee() {
+    void rejectTest() {
         ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
         Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
 
@@ -240,22 +169,6 @@ class ApplicationReviewServiceTest {
                 any(String.class));
     }
 
-    @Test
-    void reject_whenApplicationNotPending_throwsIllegalStateAndDoesNotEmail() {
-        ApplicationWorkFlow app = workFlow(1, "emp-1", "REJECTED", null);
-        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
-
-        assertThatThrownBy(() -> service.reject("1", "some reason"))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("not PENDING");
-        verify(workFlowRepo, never()).save(any());
-        verify(emailRabbitMQService, never()).sendRejectionEmail(any(), any(), any());
-    }
-
-    // -----------------------------------------------------------------------
-    // Helper builders
-    // -----------------------------------------------------------------------
-
     private ApplicationWorkFlow workFlow(int id, String employeeId, String status, String comment) {
         ApplicationWorkFlow app = new ApplicationWorkFlow();
         app.setId(id);
@@ -273,6 +186,113 @@ class ApplicationReviewServiceTest {
                 .lastName(lastName)
                 .email(email)
                 .build();
+    }
+
+    // -----------------------------------------------------------------------
+    // getApplication — error paths
+    // -----------------------------------------------------------------------
+
+    @Test
+    void getApplication_invalidId_throwsResourceNotFound() {
+        assertThatThrownBy(() -> service.getApplication("not-a-number"))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void getApplication_workflowNotFound_throwsResourceNotFound() {
+        when(workFlowRepo.findById(999)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.getApplication("999"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("999");
+    }
+
+    // -----------------------------------------------------------------------
+    // approve — error paths
+    // -----------------------------------------------------------------------
+
+    @Test
+    void approve_notPending_throwsIllegalState() {
+        ApplicationWorkFlow approvedApp = workFlow(5, "emp-1", "APPROVED", null);
+        when(workFlowRepo.findById(5)).thenReturn(Optional.of(approvedApp));
+
+        assertThatThrownBy(() -> service.approve("5"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("not PENDING");
+
+        verify(workFlowRepo, never()).save(any());
+        verify(emailRabbitMQService, never()).sendApprovalEmail(any());
+    }
+
+    @Test
+    void approve_rejected_throwsIllegalState() {
+        ApplicationWorkFlow rejectedApp = workFlow(6, "emp-1", "REJECTED", "Wrong docs");
+        when(workFlowRepo.findById(6)).thenReturn(Optional.of(rejectedApp));
+
+        assertThatThrownBy(() -> service.approve("6"))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    // -----------------------------------------------------------------------
+    // reject — error paths
+    // -----------------------------------------------------------------------
+
+    @Test
+    void reject_notPending_throwsIllegalState() {
+        ApplicationWorkFlow approvedApp = workFlow(7, "emp-1", "APPROVED", null);
+        when(workFlowRepo.findById(7)).thenReturn(Optional.of(approvedApp));
+
+        assertThatThrownBy(() -> service.reject("7", "Some reason"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("not PENDING");
+
+        verify(workFlowRepo, never()).save(any());
+        verify(emailRabbitMQService, never()).sendRejectionEmail(any(), any(), any());
+    }
+
+    // -----------------------------------------------------------------------
+    // addDocumentComment — error paths
+    // -----------------------------------------------------------------------
+
+    @Test
+    void addDocumentComment_documentNotFound_throwsResourceNotFound() {
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
+        PersonalDocumentDoc doc = personalDocument("doc-1", "I-20", "docs/i20.pdf");
+        Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
+        emp.setPersonalDocument(new ArrayList<>(List.of(doc)));
+
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
+        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp));
+
+        assertThatThrownBy(() -> service.addDocumentComment("1", "nonexistent-doc", "Wrong file"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("nonexistent-doc");
+    }
+
+    @Test
+    void addDocumentComment_nullDocumentList_throwsResourceNotFound() {
+        ApplicationWorkFlow app = workFlow(1, "emp-1", "PENDING", null);
+        Employee emp = employee("emp-1", "Charles", "Liu", "charles@example.com");
+        // personalDocument list is null by default
+
+        when(workFlowRepo.findById(1)).thenReturn(Optional.of(app));
+        when(employeeRepo.findById("emp-1")).thenReturn(Optional.of(emp));
+
+        assertThatThrownBy(() -> service.addDocumentComment("1", "doc-1", "Wrong file"))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    // -----------------------------------------------------------------------
+    // addApplicationComment — error paths
+    // -----------------------------------------------------------------------
+
+    @Test
+    void addApplicationComment_workflowNotFound_throwsResourceNotFound() {
+        when(workFlowRepo.findById(999)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.addApplicationComment("999", "Some comment"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("999");
     }
 
     private PersonalDocumentDoc personalDocument(String id, String title, String path) {

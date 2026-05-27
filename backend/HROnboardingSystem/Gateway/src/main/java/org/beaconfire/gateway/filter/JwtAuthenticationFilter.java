@@ -22,22 +22,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Global JWT authentication filter for Spring Cloud Gateway.
- *
- * <p>Intercepts every incoming request and enforces JWT authentication for all
- * protected routes. Public endpoints (login, register, actuator, etc.) are
- * explicitly whitelisted and bypass validation.
- *
- * <p>On successful validation, the filter adds the following headers so that
- * downstream services can identify the caller without re-parsing the token:
- * <ul>
- *   <li>{@code X-User-Id}    – numeric user ID from token claim</li>
- *   <li>{@code X-User-Name}  – username (JWT subject)</li>
- *   <li>{@code X-User-Email} – e-mail address from token claim</li>
- *   <li>{@code X-User-Roles} – comma-separated role list from token claim</li>
- * </ul>
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -47,22 +31,17 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
 
-    /**
-     * Paths that are accessible without a JWT token.
-     * Supports Ant-style wildcards (e.g. {@code /actuator/**}).
-     */
     private static final List<String> PUBLIC_PATHS = Arrays.asList(
             // Auth endpoints
-            "/api/auth/login",
-            "/api/auth/register",
-            "/api/auth/tokens/validate",
+            // "/api/auth/login",
+            // "/api/auth/register",
             // Actuator / health checks
             "/actuator/**",
             // OpenAPI / Swagger
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
-            "/*/v3/api-docs",       // aggregated docs per service
+            "/*/v3/api-docs",
             "/*/swagger-ui/**"
     );
 
@@ -101,8 +80,8 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
         // ── 4. Propagate user context to downstream services ─────────────────
         Claims claims = jwtService.parseClaims(token);
         ServerHttpRequest enrichedRequest = exchange.getRequest().mutate()
-                .header("X-User-Id",    String.valueOf(claims.get("userId")))
-                .header("X-User-Name",  claims.getSubject())
+                .header("X-User-Id", String.valueOf(claims.get("userId")))
+                .header("X-User-Name", claims.getSubject())
                 .header("X-User-Email", String.valueOf(claims.get("email")))
                 .header("X-User-Roles", String.valueOf(claims.get("roles")))
                 .build();
@@ -124,9 +103,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
                 .anyMatch(pattern -> PATH_MATCHER.match(pattern, path));
     }
 
-    /**
-     * Write a JSON error response and complete the exchange without forwarding.
-     */
+
     private Mono<Void> writeErrorResponse(ServerWebExchange exchange,
                                           HttpStatus status,
                                           String message) {
@@ -138,6 +115,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
                 "{\"status\":%d,\"error\":\"%s\",\"message\":\"%s\"}",
                 status.value(), status.getReasonPhrase(), message
         );
+        // Spring WebFlux（Reactive）
         DataBuffer buffer = response.bufferFactory()
                 .wrap(body.getBytes(StandardCharsets.UTF_8));
         return response.writeWith(Mono.just(buffer));

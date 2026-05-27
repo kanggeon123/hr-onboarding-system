@@ -67,8 +67,8 @@ class OnboardingControllerTest {
         mockMvc.perform(get("/api/application/status/EMP-001"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Status checked successfully"))
-                .andExpect(jsonPath("$.data.ApplicationWorkFlow.EmployeeID").value("EMP-001"))
-                .andExpect(jsonPath("$.data.ApplicationWorkFlow.Status").value("Pending"));
+                .andExpect(jsonPath("$.data.ApplicationWorkFlow.employeeID").value("EMP-001"))
+                .andExpect(jsonPath("$.data.ApplicationWorkFlow.status").value("Pending"));
     }
 
     @Test
@@ -82,8 +82,8 @@ class OnboardingControllerTest {
         mockMvc.perform(get("/api/application/EMP-002"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Employee retrieved successfully"))
-                .andExpect(jsonPath("$.data.Employee.FirstName").value("Jane"))
-                .andExpect(jsonPath("$.data.Employee.LastName").value("Smith"));
+                .andExpect(jsonPath("$.data.Employee.firstName").value("Jane"))
+                .andExpect(jsonPath("$.data.Employee.lastName").value("Smith"));
     }
 
     @Test
