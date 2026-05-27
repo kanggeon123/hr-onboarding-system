@@ -46,6 +46,14 @@ public class ApplicationWorkFlowService {
                     ApplicationStatus.REJECTED_RECEIPT.name(),
                     ApplicationStatus.REJECTED_EAD.name());
 
+    // Employee Visa Status Management
+    public ApplicationWorkFlow getEmployeeLatestVisaStatus(String employeeId) {
+        List<ApplicationWorkFlow> records = applicationWorkFlowRepository.findByEmployeeId(employeeId);
+        if (records.isEmpty()) {
+            return null;
+        }
+        return records.get(records.size() - 1);
+    }
 
     // Employee Visa Status Management
     public ApplicationWorkFlow getEmployeeVisaStatus(String employeeId) {
@@ -197,7 +205,10 @@ public class ApplicationWorkFlowService {
             EmailMessage emailMessage = new EmailMessage();
             emailMessage.setTo(email);
             emailMessage.setSubject("OPT Application Status Updated");
-            emailMessage.setBody("Your OPT application status has been updated to: " + nextStatus.name());
+            emailMessage.setBody("Your document has been received. Status: "
+                    + nextStatus.name()
+                    + "\nNext step: "
+                    + getNextStepDescription(nextStatus));
 
             ObjectMapper mapper = new ObjectMapper();
             String json = mapper.writeValueAsString(emailMessage);
@@ -257,6 +268,19 @@ public class ApplicationWorkFlowService {
                 return ApplicationStatus.PENDING_REVIEW;
             default:
                 return current;
+        }
+    }
+
+    private String getNextStepDescription(ApplicationStatus status) {
+        switch (status) {
+            case PENDING_RECEIPT:
+                return "Please wait for HR to review your OPT Receipt.";
+            case PENDING_EAD:
+                return "Please wait for HR to review your OPT EAD.";
+            case PENDING_REVIEW:
+                return "Please wait for HR to complete the final review.";
+            default:
+                return "Please check your application portal for next steps.";
         }
     }
 }

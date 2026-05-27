@@ -23,8 +23,11 @@ public class VisaStatusController {
 
     // Employee Visa Status Management
     @GetMapping("/employee/{employeeId}")
-    public ApplicationWorkFlow getEmployeeVisaStatus(@PathVariable String employeeId) {
-        return applicationWorkFlowService.getEmployeeVisaStatus(employeeId);
+    // public ApplicationWorkFlow getEmployeeVisaStatus(@PathVariable String employeeId) {
+    //     return applicationWorkFlowService.getEmployeeVisaStatus(employeeId);
+    // }
+    public ApplicationWorkFlow getEmployeeLatestVisaStatus(@PathVariable String employeeId) {
+        return applicationWorkFlowService.getEmployeeLatestVisaStatus(employeeId);
     }
 
     // HR Visa Status Management

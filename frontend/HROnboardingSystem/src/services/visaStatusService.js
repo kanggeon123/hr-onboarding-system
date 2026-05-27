@@ -56,6 +56,19 @@ export async function updateApplicationStatus(applicationId, status, comment) {
     return await res.json();
 }
 
+export async function createVisaApplication(employeeId) {
+    const params = new URLSearchParams({
+        employeeId,
+        applicationType: 'OPT',
+        status: 'PENDING_I20',
+    });
+    const res = await fetch(`${BASE_URL}/api/visa-status?${params.toString()}`, {
+        method: 'POST',
+        headers: { ...getAuthHeader() },
+    });
+    return handleResponse(res);
+}
+
 export const uploadDocument = (applicationId, employeeId, file) => {
     const formData = new FormData();
     formData.append('file', file);

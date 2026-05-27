@@ -21,8 +21,17 @@ import EmployeeHousingPage from '../pages/Housing/EmployeeHousingPage';
 import EmployeeProfiles from '../pages/HR/EmployeeProfiles/EmployeeProfiles'
 import EmployeePersonalInformation from '../pages/PersonalInformation/EmployeePersonalInformation'
 
+import { useSelector } from 'react-redux';
 
 const AppRoutes = () => {
+  const VisaRouteGuard = () => {
+    const visaType = useSelector(state => state.employee.employee?.VisaStatus?.[0]?.VisaType);
+    if (!visaType || visaType === 'Citizen' || visaType === 'GreenCard') {
+      return <Navigate to="/employee/home" replace />;
+    }
+    return <EmployeeVisaStatusPage />;
+  };
+
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -42,7 +51,8 @@ const AppRoutes = () => {
       >
         <Route path="/employee/home" element={<EmployeeHomePage />} />
         <Route path="/employee/personal-information" element={<PersonalInformationPage />} />
-        <Route path="/employee/visa-status" element={<EmployeeVisaStatusPage />} />
+        {/* <Route path="/employee/visa-status" element={<EmployeeVisaStatusPage />} /> */}
+        <Route path="/employee/visa-status" element={<VisaRouteGuard />} />
         <Route path="/housing" element={<EmployeeHousingPage />} />
         <Route path="/employee/personal-information/:employeeId" element={<EmployeePersonalInformation />} />
       </Route>

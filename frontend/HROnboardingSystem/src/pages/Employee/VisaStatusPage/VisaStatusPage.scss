@@ -172,6 +172,27 @@
                     opacity: 0.5;
                 }
             }
+
+            .no-application {
+                // text-align: center;
+                // padding: 20px;
+                // border: 2px solid var(--accent);
+                // border-radius: 10px;
+                // background-color: var(--accent-bg);
+                // color: var(--accent);
+                
+                button {
+                    background-color: var(--accent);
+                    color: white;
+                    margin: 20px 0;
+                    padding: 8px 16px;
+                    font: inherit;
+                    font-size: 14px;
+                    border-radius: 6px;
+                    border: none;
+                    cursor: pointer;
+                }
+            }
         }
 
         .application-files {

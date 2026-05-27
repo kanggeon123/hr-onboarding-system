@@ -8,7 +8,6 @@ const HomePage = () => {
   return (
     <div className="home-page page-content">
       <h1>Hello {displayName}, Welcome to BeaconFire</h1>
-      <p>Your onboarding portal is ready.</p>
     </div>
   );
 };

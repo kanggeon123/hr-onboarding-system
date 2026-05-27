@@ -8,12 +8,18 @@ const NavBar = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useSelector((state) => state.user);
+  const employee = useSelector((state) => state.employee.employee);
 
   if (!isAuthenticated || !user) {
     return null;
   }
 
   const hrUser = isHr(user.roles);
+
+  const visaType = employee?.VisaStatus?.[0]?.VisaType;
+  const showVisaPage = visaType && visaType !== 'Citizen' && visaType !== 'GreenCard';
+
+  console.log(employee);
 
   const handleLogout = () => {
     dispatch(logout());
