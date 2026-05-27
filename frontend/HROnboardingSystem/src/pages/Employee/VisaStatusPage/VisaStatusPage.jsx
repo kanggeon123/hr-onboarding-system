@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { useSelector } from "react-redux";
-import { getVisaStatus, getEmployeeByUserId, uploadOPTDocument } from "../../../services/visaStatusService";
-
+import { useSelector, useDispatch } from "react-redux";
+import { getVisaStatus, uploadOPTDocument, createVisaApplication } from "../../../services/api";
+import { fetchEmployee } from "../../../store/employeeSlice/employee.slice";
 
 import './VisaStatusPage.scss';
 
@@ -22,23 +22,38 @@ const applicationSteps = [
     { label: "Step 3: OPT STEM EAD", description: "Please upload your OPT STEM EAD. File max size is 10MB." },
 ];
 
-
 const ApplicationSteps = () => {
     const [workflow, setWorkflow] = useState(null);
+    const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
-    const { userId } = useSelector(state => state.user.user);
+    const dispatch = useDispatch();
+    const employeeId = useSelector(state => state.employee.employee?.id);
+    const userId = useSelector(state => state.user.user?.userId);
     const fileInputRef = useRef(null);
 
+    const fetchWorkflow = () => {
+        if (!employeeId) return;
+        setLoading(true);
+        getVisaStatus(employeeId)
+            .then(data => setWorkflow(data))
+            .catch(() => setWorkflow(null))
+            .finally(() => setLoading(false));
+    };
 
     useEffect(() => {
-        getEmployeeByUserId(userId)
-            .then(res => {
-                const emp = res.data.Employee;
-                return getVisaStatus(emp.ID);
-            })
-            .then(data => setWorkflow(data))
-            .catch(() => {});
-    }, [userId]);
+        fetchWorkflow();
+    }, [employeeId]);
+
+    const hasActiveApplication = workflow && workflow.applicationType === 'OPT' && workflow.status !== 'APPROVED';
+
+    const handleStartApplication = async () => {
+        try {
+            await createVisaApplication(employeeId);
+            fetchWorkflow();
+        } catch (e) {
+            alert(e.message || 'Failed to start application');
+        }
+    };
 
     const currentStep = workflow ? STATUS_STEP[workflow.status] : -1;
     const isRejected = workflow?.status?.startsWith("REJECTED");
@@ -75,14 +90,26 @@ const ApplicationSteps = () => {
         setUploading(true);
         try {
             await uploadOPTDocument(workflow.id, workflow.employeeId, file);
-            const res = await getEmployeeByUserId(userId);
-            const emp = res.data.Employee;
-            const data = await getVisaStatus(emp.ID);
+            dispatch(fetchEmployee(userId));
+            const data = await getVisaStatus(employeeId);
             setWorkflow(data);
         } finally {
             setUploading(false);
         }
     };
+
+    if (loading) return <div>Loading...</div>;
+
+    if (!hasActiveApplication) {
+        return (
+            <div className="application-steps">
+                <div className="no-application">
+                    <p>You don't have an active OPT STEM application.</p>
+                    <button onClick={handleStartApplication}>Start STEM OPT Application</button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="application-steps">
@@ -110,53 +137,25 @@ const ApplicationSteps = () => {
                                 {index === 0 && (
                                     <div className="step-actions">
                                         <button onClick={handleDownloadI983}>Download I-983</button>
-                                        
-                                        <input
-                                            type="file"
-                                            ref={fileInputRef}
-                                            style={{ display: 'none' }}
-                                            onChange={handleUpload}
-                                        />
-                                        <button 
-                                            onClick={() => fileInputRef.current.click()} 
-                                            disabled={uploading}
-                                        >
-                                            {uploading ? 
-                                                <>
-                                                    <span className="spinner">⏳</span> Uploading...
-                                                </> : 'Upload I-20'}
+                                        <input type="file" ref={fileInputRef} style={{ display: 'none' }} onChange={handleUpload} />
+                                        <button onClick={() => fileInputRef.current.click()} disabled={uploading}>
+                                            {uploading ? <><span className="spinner">⏳</span> Uploading...</> : 'Upload I-20'}
                                         </button>
                                     </div>
                                 )}
                                 {index === 1 && (
                                     <div className="step-actions">
-                                        <input
-                                            type="file"
-                                            ref={fileInputRef}
-                                            style={{ display: 'none' }}
-                                            onChange={handleUpload}
-                                        />
-                                        <button 
-                                            onClick={() => fileInputRef.current.click()} 
-                                            disabled={uploading}
-                                        >
-                                            { uploading ? 
-                                                <>
-                                                    <span className="spinner">⏳</span> Uploading...
-                                                </> : 'Upload Receipt'}
+                                        <input type="file" ref={fileInputRef} style={{ display: 'none' }} onChange={handleUpload} />
+                                        <button onClick={() => fileInputRef.current.click()} disabled={uploading}>
+                                            {uploading ? <><span className="spinner">⏳</span> Uploading...</> : 'Upload Receipt'}
                                         </button>
                                     </div>
                                 )}
                                 {index === 2 && (
                                     <div className="step-actions">
-                                        <input
-                                            type="file"
-                                            ref={fileInputRef}
-                                            style={{ display: 'none' }}
-                                            onChange={handleUpload}
-                                        />
-                                        <button onClick={() => fileInputRef.current.click()}>
-                                            Upload EAD
+                                        <input type="file" ref={fileInputRef} style={{ display: 'none' }} onChange={handleUpload} />
+                                        <button onClick={() => fileInputRef.current.click()} disabled={uploading}>
+                                            {uploading ? <><span className="spinner">⏳</span> Uploading...</> : 'Upload EAD'}
                                         </button>
                                     </div>
                                 )}
@@ -164,38 +163,31 @@ const ApplicationSteps = () => {
                                 {workflow.status === "PENDING_REVIEW" && (
                                     <div className="step-message">Waiting for HR review...</div>
                                 )}
-                                {workflow.status === "APPROVED" && (
-                                    <div className="step-message">Your application has been approved.</div>
-                                )}
                             </div>
                         ) : null}
                     </div>
                 );
             })}
+
+            {workflow.status === "APPROVED" && (
+                <div className="step-message">Your application has been approved.</div>
+            )}
         </div>
     );
 };
 
 const ApplicationFiles = () => {
-    const { userId } = useSelector(state => state.user.user);
+    const documents = useSelector(state => state.employee.employee?.personalDocument || []);
     const [previewDoc, setPreviewDoc] = useState(null);
-    const [documents, setDocuments] = useState([]);
 
-    useEffect(() => {
-        getEmployeeByUserId(userId)
-            .then(res => {
-                const emp = res.data.Employee;
-                const docs = emp.PersonalDocument || [];
-                docs.sort((a, b) => new Date(b.CreateDate || b.createDate) - new Date(a.CreateDate || a.createDate));
-                setDocuments(docs);
-            })
-            .catch(() => {});
-    }, [userId]);
+    const sortedDocs = [...documents].sort((a, b) => 
+        new Date(b.CreateDate || b.createDate) - new Date(a.CreateDate || a.createDate)
+    );
 
     return (
         <div className="application-files">
             <ul className="file-list">
-                {documents.map((doc, index) => (
+                {sortedDocs.map((doc, index) => (
                     <li key={index} className="file-item" onClick={() => setPreviewDoc(doc)}>
                         <div className="file-row">
                             <span className="file-icon">📄</span>
@@ -236,36 +228,26 @@ const ApplicationFiles = () => {
 
 const VisaStatusPage = () => {
     const [activeTab, setActiveTab] = useState("steps");
-    const user = useSelector(state => state.user.user);
-
 
     return (
         <div className="visa-status-page">
-             <div className="header">
+            <div className="header">
                 <div className="title">Visa Status Management</div>
                 <div className="buttons-container">
-                    <button
-                        className={`tab-btn ${activeTab === "steps" ? "active" : ""}`}
-                        onClick={() => setActiveTab("steps")}
-                    >
+                    <button className={`tab-btn ${activeTab === "steps" ? "active" : ""}`} onClick={() => setActiveTab("steps")}>
                         Application Steps
                     </button>
-                    <button
-                        className={`tab-btn ${activeTab === "files" ? "active" : ""}`}
-                        onClick={() => setActiveTab("files")}
-                    >
+                    <button className={`tab-btn ${activeTab === "files" ? "active" : ""}`} onClick={() => setActiveTab("files")}>
                         Documents List
                     </button>
                 </div>
             </div>
-
             <hr />
-
             <div className="content">
                 {activeTab === "steps" ? <ApplicationSteps /> : <ApplicationFiles />}
             </div>
         </div>
-    )
-}
+    );
+};
 
 export default VisaStatusPage;

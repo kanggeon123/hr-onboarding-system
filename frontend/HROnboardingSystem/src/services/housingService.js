@@ -170,7 +170,7 @@ export async function updateReportStatus(reportId, status) {
 
 export async function assignEmployeeToHouse(employeeId, houseId) {
   const response = await fetch(
-    `${EMPLOYEE_API_BASE_URL}/employees/${employeeId}/house/${houseId}`,
+    `${EMPLOYEE_API_BASE_URL}/employees/housing/${employeeId}/house/${houseId}`,
     {
       method: "PATCH",
       headers: getAuthHeaders(),

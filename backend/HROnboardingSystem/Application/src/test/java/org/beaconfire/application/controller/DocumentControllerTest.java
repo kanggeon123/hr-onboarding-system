@@ -65,8 +65,8 @@ class DocumentControllerTest {
     @Test
     void retrieveDocumentTest() throws Exception {
         List<DigitalDocument> docs = Arrays.asList(
-                buildDoc(1, "W4", "W-4 tax form", "/templates/w4.pdf", "W4 Form", 1),
-                buildDoc(2, "I9", "I-9 employment form", "/templates/i9.pdf", "I9 Form", 1)
+                buildDoc(1, "W4", "W-4 tax form", "/templates/w4.pdf", "W4 Form", true),
+                buildDoc(2, "I9", "I-9 employment form", "/templates/i9.pdf", "I9 Form", true)
         );
         when(documentService.getAllDigitalDocuments()).thenReturn(docs);
 
@@ -82,7 +82,7 @@ class DocumentControllerTest {
     }
 
     private DigitalDocument buildDoc(int id, String type, String description,
-                                      String path, String title, int isRequired) {
+                                      String path, String title, boolean isRequired) {
         DigitalDocument doc = new DigitalDocument();
         doc.setId(id);
         doc.setType(type);

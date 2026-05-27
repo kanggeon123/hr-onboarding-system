@@ -65,7 +65,7 @@ public class ApplicationMapper {
 
         return new ApplicationDetailResponse(
                 String.valueOf(app.getId()),
-                parseLong(emp.getUserID()),
+                parseLong(emp.getUserId()),
                 buildFullName(emp.getFirstName(), emp.getLastName()),
                 emp.getFirstName(),
                 emp.getLastName(),
@@ -74,8 +74,8 @@ public class ApplicationMapper {
                 emp.getEmail(),
                 emp.getCellPhone(),
                 emp.getAlternatePhone(),
-                ssnLastFour(emp.getSSN()),
-                toLocalDate(emp.getDOB()),
+                ssnLastFour(emp.getSsn()),
+                toLocalDate(emp.getDob()),
                 emp.getGender(),
                 activeVisa != null ? activeVisa.getVisaType() : null,
                 activeVisa != null ? toLocalDate(activeVisa.getStartDate()) : null,
@@ -96,7 +96,7 @@ public class ApplicationMapper {
 
     public ApplicationDocumentResponse toDocumentResponse(PersonalDocumentDoc doc) {
         return new ApplicationDocumentResponse(
-                doc.getID(),
+                doc.getId(),
                 doc.getTitle(),
                 doc.getPath(),
                 false,                        // 'required' is not stored in PersonalDocumentDoc

@@ -1,22 +1,32 @@
 package com.beaconfire.hiring.document;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import lombok.Data;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 @Data
-@JsonAutoDetect(
-        fieldVisibility = JsonAutoDetect.Visibility.ANY,
-        getterVisibility = JsonAutoDetect.Visibility.NONE,
-        setterVisibility = JsonAutoDetect.Visibility.NONE,
-        isGetterVisibility = JsonAutoDetect.Visibility.NONE
-)
 public class ContactDoc {
-    private String ID;
-    private String FirstName;
-    private String LastName;
-    private String CellPhone;
-    private String AlternatePhone;
-    private String Email;
-    private String Relationship;
-    private String Type;
+
+    @Field("ID")
+    private String id;
+
+    @Field("FirstName")
+    private String firstName;
+
+    @Field("LastName")
+    private String lastName;
+
+    @Field("CellPhone")
+    private String cellPhone;
+
+    @Field("AlternatePhone")
+    private String alternatePhone;
+
+    @Field("Email")
+    private String email;
+
+    @Field("Relationship")
+    private String relationship;
+
+    @Field("Type")
+    private String type;
 }

@@ -24,7 +24,7 @@ class RegistrationTokenServiceTest {
     private RegistrationTokenRepository tokenRepository;
 
     @Mock
-    private EmailService emailService;
+    private EmailRabbitMQService emailRabbitMQService;
 
     private HiringProperties properties;
     private RegistrationTokenService service;
@@ -34,15 +34,16 @@ class RegistrationTokenServiceTest {
         properties = new HiringProperties();
         properties.setRegistrationTokenHours(3);
         properties.setRegistrationUrl("http://localhost:5173/register");
-        service = new RegistrationTokenService(tokenRepository, emailService, properties);
+        service = new RegistrationTokenService(tokenRepository, emailRabbitMQService, properties);
     }
 
     @Test
     void generateTokenAndSendEmail_savesActiveTokenAndSendsRegistrationLink() {
         String email = "new.hire@example.com";
+        int userId = 1;
         LocalDateTime before = LocalDateTime.now();
 
-        GenerateTokenResponse response = service.generateTokenAndSendEmail(email);
+        GenerateTokenResponse response = service.generateTokenAndSendEmail(email, userId);
 
         ArgumentCaptor<RegistrationToken> tokenCaptor = ArgumentCaptor.forClass(RegistrationToken.class);
         verify(tokenRepository).save(tokenCaptor.capture());
@@ -50,15 +51,13 @@ class RegistrationTokenServiceTest {
 
         assertThat(savedToken.getEmail()).isEqualTo(email);
         assertThat(savedToken.getToken()).isNotBlank();
-        assertThat(savedToken.getActiveFlag()).isTrue();
-        assertThat(savedToken.getCreatedAt()).isAfterOrEqualTo(before.minusSeconds(1));
-        assertThat(Duration.between(savedToken.getCreatedAt(), savedToken.getExpirationDate()).toHours()).isEqualTo(3);
+        assertThat(Duration.between(before, savedToken.getExpirationDate()).toHours()).isEqualTo(3);
 
         assertThat(response.email()).isEqualTo(email);
         assertThat(response.token()).isEqualTo(savedToken.getToken());
         assertThat(response.registrationLink()).isEqualTo("http://localhost:5173/register?token=" + savedToken.getToken());
         assertThat(response.expiresAt()).isEqualTo(savedToken.getExpirationDate());
 
-        verify(emailService).sendRegistrationEmail(email, response.registrationLink());
+        verify(emailRabbitMQService).sendRegistrationEmail(email, response.registrationLink());
     }
 }

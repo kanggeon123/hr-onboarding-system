@@ -7,7 +7,7 @@ spring:
 # This profile needs to match the server's profile
   cloud:
     config:
-      name: common # need to match the first config file in GitHub, By default use the application name
+      name: common, email # need to match the first config file in GitHub, By default use the application name
       uri: http://localhost:8888 # point to config server location
       label: main # branch
 # Getting cloud config from the server on port 8888

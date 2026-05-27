@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { clearError, loginUser } from '../../store/userSlice/user.slice';
 import { isHr } from '../../constants/auth';
+import { fetchEmployee } from '../../store/employeeSlice/employee.slice';
 import './LoginPage.scss';
 
 const LoginPage = () => {
@@ -29,6 +30,8 @@ const LoginPage = () => {
     const result = await dispatch(loginUser({ usernameOrEmail, password }));
     if (loginUser.fulfilled.match(result)) {
       const roles = result.payload.roles;
+      const userId = result.payload.userId;
+      dispatch(fetchEmployee(userId));
       const path = isHr(roles) ? '/hr/home' : '/employee/personal-information';
       navigate(location.state?.from?.pathname || path, { replace: true });
     }

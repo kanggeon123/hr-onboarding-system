@@ -1,45 +1,79 @@
 package com.beaconfire.hiring.document;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import lombok.Builder;
 import lombok.Data;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.util.Date;
 import java.util.List;
 
-
 @Data
-// Keep UserID be UserID, not userId-> for mongoDB document
 @Document(collection = "Employee")
-@JsonAutoDetect(
-        fieldVisibility = JsonAutoDetect.Visibility.ANY,
-        getterVisibility = JsonAutoDetect.Visibility.NONE,
-        setterVisibility = JsonAutoDetect.Visibility.NONE,
-        isGetterVisibility = JsonAutoDetect.Visibility.NONE
-)
-
+@Builder
 public class Employee {
+
     @Id
-    private String ID;
-    private String UserID;
-    private String FirstName;
-    private String LastName;
-    private String MiddleName;
-    private String PreferredName;
-    private String Email;
-    private String CellPhone;
-    private String AlternatePhone;
-    private String Gender;
-    private String SSN;
-    private Date DOB;
-    private Date StartDate;
-    private Date EndDate;
-    private String DriverLicense;
-    private Date DriverLicenseExpiration;
-    private String HouseID;
-    private List<ContactDoc> Contact;
-    private List<AddressDoc> Address;
-    private List<VisaStatusDoc> VisaStatus;
-    private List<PersonalDocumentDoc> PersonalDocument;
+    private String id;
+
+    @Field("UserID")
+    private String userId;
+
+    @Field("FirstName")
+    private String firstName;
+
+    @Field("LastName")
+    private String lastName;
+
+    @Field("MiddleName")
+    private String middleName;
+
+    @Field("PreferredName")
+    private String preferredName;
+
+    @Field("Email")
+    private String email;
+
+    @Field("CellPhone")
+    private String cellPhone;
+
+    @Field("AlternatePhone")
+    private String alternatePhone;
+
+    @Field("Gender")
+    private String gender;
+
+    @Field("SSN")
+    private String ssn;
+
+    @Field("DOB")
+    private Date dob;
+
+    @Field("StartDate")
+    private Date startDate;
+
+    @Field("EndDate")
+    private Date endDate;
+
+    @Field("DriverLicense")
+    private String driverLicense;
+
+    @Field("DriverLicenseExpiration")
+    private Date driverLicenseExpiration;
+
+    @Field("HouseID")
+    private String houseId;
+
+    @Field("Contact")
+    private List<ContactDoc> contact;
+
+    @Field("Address")
+    private List<AddressDoc> address;
+
+    @Field("VisaStatus")
+    private List<VisaStatusDoc> visaStatus;
+
+    @Field("PersonalDocument")
+    private List<PersonalDocumentDoc> personalDocument;
 }

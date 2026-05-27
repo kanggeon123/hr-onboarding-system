@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { getApplicationTracking } from '../../../services/visaStatusService';
+import { getApplicationTracking } from '../../../services/api';
 import './HomePage.scss';
 
 const ApplicationTrackingTable = () => {

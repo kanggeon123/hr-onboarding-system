@@ -61,8 +61,8 @@ class DocumentServiceTest {
     @Test
     void allDigitalDocumentsTest() {
         // given
-        DigitalDocument doc1 = buildDoc(1, "W4", "W-4 form", "/forms/w4.pdf", "W4 Form", 1);
-        DigitalDocument doc2 = buildDoc(2, "I9", "I-9 form", "/forms/i9.pdf", "I9 Form", 1);
+        DigitalDocument doc1 = buildDoc(1, "W4", "W-4 form", "/forms/w4.pdf", "W4 Form", true);
+        DigitalDocument doc2 = buildDoc(2, "I9", "I-9 form", "/forms/i9.pdf", "I9 Form", true);
         when(digitalDocumentRepository.findAll()).thenReturn(Arrays.asList(doc1, doc2));
 
         // when
@@ -76,7 +76,7 @@ class DocumentServiceTest {
     }
 
     private DigitalDocument buildDoc(int id, String type, String description,
-                                      String path, String title, int isRequired) {
+                                      String path, String title, boolean isRequired) {
         DigitalDocument doc = new DigitalDocument();
         doc.setId(id);
         doc.setType(type);
