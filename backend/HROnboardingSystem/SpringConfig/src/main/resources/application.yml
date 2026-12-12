@@ -5,7 +5,8 @@ spring:
     config:
       server:
         git:
-          uri: https://github.com/T3HROnboardingSystem/SpringConfigRepo.git
+          # shared config (DB URLs, S3 bucket, mail) lives in a separate repository
+          uri: ${CONFIG_REPO_URI:https://github.com/T3HROnboardingSystem/SpringConfigRepo.git}
           clone-on-start: true
           skip-ssl-validation: true
     # Enables Spring Cloud Bus, which propagates configuration changes to other services using a message broker.

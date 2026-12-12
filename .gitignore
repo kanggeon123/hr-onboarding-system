@@ -57,3 +57,9 @@ pnpm-debug.log*
 
 # misc
 coverage/
+### Local secrets ###
+env
+.env
+*.env
+!*.env.example
+!env.example

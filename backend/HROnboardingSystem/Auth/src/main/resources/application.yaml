@@ -33,9 +33,10 @@ auth:
     frontend-url: ${AUTH_REGISTRATION_URL:http://localhost:5173/register}
   seed:
     hr:
-      username: hr_admin
-      password: HrAdmin123!
-      email: hr@beaconfireinc.com
+      # demo HR account created on first start; override in any shared environment
+      username: ${HR_ADMIN_USERNAME:hr_admin}
+      password: ${HR_ADMIN_PASSWORD:HrAdmin123!}
+      email: ${HR_ADMIN_EMAIL:hr@beaconfireinc.com}
 
 management:
   endpoints:

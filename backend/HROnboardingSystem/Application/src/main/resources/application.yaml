@@ -38,18 +38,3 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
-
-#aws:
-#  s3:
-#    region: us-east-1
-#    bucket-name: t3-upload
-#    access-key: ***REMOVED***
-#    secret-key: ***REMOVED***
-#eureka:
-#  instance:
-#    hostname: localhost
-#  client:
-#    fetch-registry: true
-#    register-with-eureka: true
-#    service-url:
-#      defaultZone: http://localhost:10086/eureka

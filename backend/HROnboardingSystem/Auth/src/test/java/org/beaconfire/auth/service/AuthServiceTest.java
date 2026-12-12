@@ -70,7 +70,7 @@ class AuthServiceTest {
         LoginResponse response = authService.login(request);
 
         assertEquals("jwt-token", response.getToken());
-        assertEquals(1L, response.getUserId());
+        assertEquals(1, response.getUserId());
         assertEquals("HR", response.getRoles().get(0));
     }
 
@@ -96,8 +96,8 @@ class AuthServiceTest {
         request.setEmail("new@test.com");
         request.setPassword("password123");
 
-        Role employeeRole = Role.builder().id(2L).roleName("EMPLOYEE").build();
-        User savedUser = User.builder().id(10L).username("newuser").email("new@test.com").build();
+        Role employeeRole = Role.builder().id(2).roleName("EMPLOYEE").build();
+        User savedUser = User.builder().id(10).username("newuser").email("new@test.com").build();
 
         doNothing().when(registrationTokenService).validateTokenForRegistration("token", "new@test.com");
         when(userRepository.existsByUsernameIgnoreCase("newuser")).thenReturn(false);
@@ -108,7 +108,7 @@ class AuthServiceTest {
 
         RegisterResponse response = authService.register(request);
 
-        assertEquals(10L, response.getUserId());
+        assertEquals(10, response.getUserId());
         verify(userRoleRepository).save(any());
         verify(registrationTokenService).consumeToken("token");
     }

@@ -37,7 +37,7 @@ class JwtServiceTest {
 
     private org.beaconfire.auth.entity.User buildUser() {
         return org.beaconfire.auth.entity.User.builder()
-                .id(1L)
+                .id(1)
                 .username("employee1")
                 .email("employee1@test.com")
                 .password("encoded")

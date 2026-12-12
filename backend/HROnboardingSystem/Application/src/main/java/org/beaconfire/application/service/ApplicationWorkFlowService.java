@@ -1,5 +1,7 @@
 package org.beaconfire.application.service;
 
+import org.beaconfire.application.dto.ApiResponse;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.beaconfire.application.document.Employee;
@@ -66,7 +68,7 @@ public class ApplicationWorkFlowService {
 
     // HR Visa Status Management
     public List<VisaStatusDto> getAllVisaStatuses() {
-        List<Employee> allEmployees = employeeClient.getAllEmployees().getData();
+        List<Employee> allEmployees = getAllEmployees();
 
         return allEmployees.stream().map(emp -> {
             String name = emp.getFirstName() + " " + emp.getLastName();
@@ -227,6 +229,20 @@ public class ApplicationWorkFlowService {
     }
 
     // helper
+    /** All employees from the Employee service; empty when the service is down or returns nothing. */
+    private List<Employee> getAllEmployees() {
+        try {
+            ApiResponse<List<Employee>> response = employeeClient.getAllEmployees();
+            if (response == null || response.getData() == null) {
+                return java.util.Collections.emptyList();
+            }
+            return response.getData();
+        } catch (Exception e) {
+            log.error("Failed to fetch employees from Employee service", e);
+            return java.util.Collections.emptyList();
+        }
+    }
+
     private Employee getEmployee(String employeeId) {
         try {
             return employeeClient.getEmployeeByEmployeeId(employeeId);

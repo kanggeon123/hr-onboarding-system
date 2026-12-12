@@ -8,11 +8,6 @@ spring:
   config:
     import: optional:configserver:http://localhost:8888
 
-#  datasource:
-#    url: "jdbc:mysql://housing-service-db.ch6ai0euopi5.us-east-2.rds.amazonaws.com:3306/housing_service_db"
-#    username: "housingAdmin"
-#    password: "***REMOVED***"
-
   jpa:
     hibernate:
       ddl-auto: validate

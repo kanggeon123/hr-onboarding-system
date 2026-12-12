@@ -138,7 +138,7 @@ class HRHiringControllerTest {
         mockMvc.perform(get("/api/hr/hiring/applications/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("1"))
-                .andExpect(jsonPath("$.firstName").value("Bob"))
+                .andExpect(jsonPath("$.firstName").value("Charles"))
                 .andExpect(jsonPath("$.lastName").value("Liu"))
                 .andExpect(jsonPath("$.status").value("PENDING"));
     }

@@ -8,6 +8,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 
 @SpringBootTest(properties = {
         "management.health.mail.enabled=false",
+        "spring.mail.username=noreply@example.com",
+        "rabbitmq.queue=email_queue",
         "spring.autoconfigure.exclude=" +
                 "org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration," +
                 "org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration," +

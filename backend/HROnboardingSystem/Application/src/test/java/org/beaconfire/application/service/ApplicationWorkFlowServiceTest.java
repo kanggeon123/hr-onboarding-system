@@ -233,48 +233,50 @@ class ApplicationWorkFlowServiceTest {
     // -----------------------------------------------------------------------
 
     @Test
-    void getAllVisaStatuses_emptyRecords_returnsEmptyList() {
-        // given: no OPT records exist
-        when(applicationWorkFlowRepository.findLatestByTypePerEmployee("OPT"))
-                .thenReturn(Collections.emptyList());
+    void getAllVisaStatuses_noEmployees_returnsEmptyList() {
+        when(employeeClient.getAllEmployees()).thenReturn(new ApiResponse<>("ok", Collections.emptyList()));
 
-        // when
-        List<VisaStatusDto> result = applicationWorkFlowService.getAllVisaStatuses();
-
-        // then
-        assertThat(result).isEmpty();
+        assertThat(applicationWorkFlowService.getAllVisaStatuses()).isEmpty();
     }
 
     @Test
-    void getAllVisaStatuses_employeeServiceThrows_employeeFieldsAreNull() {
-        // given: employee client throws → private getEmployee() returns null
-        ApplicationWorkFlow workflow = buildWorkflow(1, "EMP-001", "OPT", "PENDING_I20");
-        when(applicationWorkFlowRepository.findLatestByTypePerEmployee("OPT"))
-                .thenReturn(Arrays.asList(workflow));
-        when(employeeClient.getEmployeeByEmployeeId("EMP-001"))
-                .thenThrow(new RuntimeException("Employee service down"));
+    void getAllVisaStatuses_nullResponse_returnsEmptyList() {
+        when(employeeClient.getAllEmployees()).thenReturn(null);
 
-        // when
+        assertThat(applicationWorkFlowService.getAllVisaStatuses()).isEmpty();
+    }
+
+    @Test
+    void getAllVisaStatuses_employeeServiceThrows_returnsEmptyList() {
+        // given: Employee service is down -> degrade gracefully instead of a 500
+        when(employeeClient.getAllEmployees()).thenThrow(new RuntimeException("Employee service down"));
+
+        assertThat(applicationWorkFlowService.getAllVisaStatuses()).isEmpty();
+    }
+
+    @Test
+    void getAllVisaStatuses_employeeWithoutWorkflow_hasNoApplication() {
+        // given: every employee is listed, even one who never started a STEM OPT application
+        Employee emp = new Employee();
+        emp.setId("EMP-010");
+        emp.setFirstName("Erin");
+        emp.setLastName("Park");
+        when(employeeClient.getAllEmployees()).thenReturn(new ApiResponse<>("ok", Arrays.asList(emp)));
+        when(applicationWorkFlowRepository.findByEmployeeId("EMP-010")).thenReturn(Collections.emptyList());
+
         List<VisaStatusDto> result = applicationWorkFlowService.getAllVisaStatuses();
 
-        // then: workflow fields are populated, all employee-derived fields are null
         assertThat(result).hasSize(1);
-        VisaStatusDto dto = result.get(0);
-        assertThat(dto.getEmployeeId()).isEqualTo("EMP-001");
-        assertThat(dto.getApplicationId()).isEqualTo(1);
-        assertThat(dto.getApplicationStatus()).isEqualTo("PENDING_I20");
-        assertThat(dto.getName()).isNull();
-        assertThat(dto.getWorkAuthorization()).isNull();
-        assertThat(dto.getExpirationDate()).isNull();
-        assertThat(dto.getDaysLeft()).isNull();
-        assertThat(dto.getDocuments()).isNull();
+        assertThat(result.get(0).getName()).isEqualTo("Erin Park");
+        assertThat(result.get(0).getApplicationId()).isNull();
+        assertThat(result.get(0).getApplicationStatus()).isNull();
     }
 
     @Test
     void getAllVisaStatuses_visaStatusNull_workAuthIsNull() {
         // given: employee found but visaStatus is null → skip visa block
         ApplicationWorkFlow workflow = buildWorkflow(2, "EMP-002", "OPT", "PENDING_RECEIPT");
-        when(applicationWorkFlowRepository.findLatestByTypePerEmployee("OPT"))
+        when(applicationWorkFlowRepository.findByEmployeeId("EMP-002"))
                 .thenReturn(Arrays.asList(workflow));
 
         Employee emp = new Employee();
@@ -282,7 +284,8 @@ class ApplicationWorkFlowServiceTest {
         emp.setLastName("Smith");
         emp.setVisaStatus(null);
         emp.setPersonalDocument(null);
-        when(employeeClient.getEmployeeByEmployeeId("EMP-002")).thenReturn(emp);
+        emp.setId("EMP-002");
+        when(employeeClient.getAllEmployees()).thenReturn(new ApiResponse<>("ok", Arrays.asList(emp)));
 
         // when
         List<VisaStatusDto> result = applicationWorkFlowService.getAllVisaStatuses();
@@ -301,7 +304,7 @@ class ApplicationWorkFlowServiceTest {
     void getAllVisaStatuses_activeVisaWithEndDate_setsExpDateAndDaysLeft() {
         // given: employee has an active visa (activeFlag=true) with a future end date
         ApplicationWorkFlow workflow = buildWorkflow(3, "EMP-003", "OPT", "PENDING_EAD");
-        when(applicationWorkFlowRepository.findLatestByTypePerEmployee("OPT"))
+        when(applicationWorkFlowRepository.findByEmployeeId("EMP-003"))
                 .thenReturn(Arrays.asList(workflow));
 
         Calendar cal = Calendar.getInstance();
@@ -318,7 +321,8 @@ class ApplicationWorkFlowServiceTest {
         emp.setLastName("Lee");
         emp.setVisaStatus(Arrays.asList(visa));
         emp.setPersonalDocument(null);
-        when(employeeClient.getEmployeeByEmployeeId("EMP-003")).thenReturn(emp);
+        emp.setId("EMP-003");
+        when(employeeClient.getAllEmployees()).thenReturn(new ApiResponse<>("ok", Arrays.asList(emp)));
 
         // when
         List<VisaStatusDto> result = applicationWorkFlowService.getAllVisaStatuses();
@@ -337,7 +341,7 @@ class ApplicationWorkFlowServiceTest {
         // given: visa has activeFlag=false → stream filter misses → orElse picks first entry
         //        endDate is null → expDate and daysLeft remain null
         ApplicationWorkFlow workflow = buildWorkflow(4, "EMP-004", "OPT", "PENDING_I20");
-        when(applicationWorkFlowRepository.findLatestByTypePerEmployee("OPT"))
+        when(applicationWorkFlowRepository.findByEmployeeId("EMP-004"))
                 .thenReturn(Arrays.asList(workflow));
 
         VisaStatusDoc visa = new VisaStatusDoc();
@@ -350,7 +354,8 @@ class ApplicationWorkFlowServiceTest {
         emp.setLastName("Wang");
         emp.setVisaStatus(Arrays.asList(visa));
         emp.setPersonalDocument(null);
-        when(employeeClient.getEmployeeByEmployeeId("EMP-004")).thenReturn(emp);
+        emp.setId("EMP-004");
+        when(employeeClient.getAllEmployees()).thenReturn(new ApiResponse<>("ok", Arrays.asList(emp)));
 
         // when
         List<VisaStatusDto> result = applicationWorkFlowService.getAllVisaStatuses();
@@ -367,7 +372,7 @@ class ApplicationWorkFlowServiceTest {
     void getAllVisaStatuses_withDocuments_mapsDocumentsCorrectly() {
         // given: employee has a personal document with a non-null createDate
         ApplicationWorkFlow workflow = buildWorkflow(5, "EMP-005", "OPT", "APPROVED");
-        when(applicationWorkFlowRepository.findLatestByTypePerEmployee("OPT"))
+        when(applicationWorkFlowRepository.findByEmployeeId("EMP-005"))
                 .thenReturn(Arrays.asList(workflow));
 
         PersonalDocumentDoc doc = new PersonalDocumentDoc();
@@ -381,7 +386,8 @@ class ApplicationWorkFlowServiceTest {
         emp.setLastName("Chen");
         emp.setVisaStatus(null);
         emp.setPersonalDocument(Arrays.asList(doc));
-        when(employeeClient.getEmployeeByEmployeeId("EMP-005")).thenReturn(emp);
+        emp.setId("EMP-005");
+        when(employeeClient.getAllEmployees()).thenReturn(new ApiResponse<>("ok", Arrays.asList(emp)));
 
         // when
         List<VisaStatusDto> result = applicationWorkFlowService.getAllVisaStatuses();
@@ -400,7 +406,7 @@ class ApplicationWorkFlowServiceTest {
     void getAllVisaStatuses_documentWithNullCreateDate_createDateIsNull() {
         // given: personal document has null createDate → ternary returns null
         ApplicationWorkFlow workflow = buildWorkflow(6, "EMP-006", "OPT", "APPROVED");
-        when(applicationWorkFlowRepository.findLatestByTypePerEmployee("OPT"))
+        when(applicationWorkFlowRepository.findByEmployeeId("EMP-006"))
                 .thenReturn(Arrays.asList(workflow));
 
         PersonalDocumentDoc doc = new PersonalDocumentDoc();
@@ -413,7 +419,8 @@ class ApplicationWorkFlowServiceTest {
         emp.setLastName("Kim");
         emp.setVisaStatus(null);
         emp.setPersonalDocument(Arrays.asList(doc));
-        when(employeeClient.getEmployeeByEmployeeId("EMP-006")).thenReturn(emp);
+        emp.setId("EMP-006");
+        when(employeeClient.getAllEmployees()).thenReturn(new ApiResponse<>("ok", Arrays.asList(emp)));
 
         // when
         List<VisaStatusDto> result = applicationWorkFlowService.getAllVisaStatuses();

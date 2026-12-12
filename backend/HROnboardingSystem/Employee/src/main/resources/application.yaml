@@ -10,11 +10,6 @@ spring:
   config:
     import: optional:configserver:http://localhost:8888
 
-#  data:
-#    mongodb:
-#      uri: mongodb+srv://t3:***REMOVED***@t3mongodb.uatiejk.mongodb.net/?appName=t3mongodb
-#      database: t3mongodb
-
   jackson:
     serialization:
       write-dates-as-timestamps: false
